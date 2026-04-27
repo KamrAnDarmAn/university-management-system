@@ -1,0 +1,305 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"  // Change to "mysql" if you prefer MySQL
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+
+enum SemesterType {
+  SPRING
+  SUMMER
+  FALL
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+  REFUNDED
+}
+
+// ====================== CORE USER ======================
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password      String
+  role          Role
+  isActive      Boolean  @default(true)
+  lastLogin     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  student       Student?
+  faculty       Faculty?
+  admin         Admin?
+
+  @@map("users")
+}
+
+// ====================== STUDENT ======================
+model Student {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  fullName            String
+  studentId           String   @unique  // ST2024001
+  department          String
+  currentSemester     String   // "Spring 2024"
+  academicYear        String   // "Final Year", "4th Year"
+  cgpa                Float    @default(0.0)
+  completedCredits    Int      @default(0)
+  dateOfBirth         DateTime?
+  phone               String?
+  address             String?
+  profilePicture      String?
+
+  recentAchievements  Json?    // Array of { title, date, description }
+
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Key relations for your Student Dashboard
+  enrollments         Enrollment[]
+  results             Result[]
+  attendances         Attendance[]
+  feePayments         FeePayment[]
+
+  @@map("students")
+}
+
+// ====================== FACULTY ======================
+model Faculty {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  fullName              String
+  employeeId            String   @unique  // FAC2023001
+  jobTitle              String   // "Associate Professor"
+  department            String
+  experienceYears       Int      @default(0)
+  profilePicture        String?
+  avgRating             Float    @default(0.0)
+  totalStudentsTaught   Int      @default(0)
+  activeCoursesCount    Int      @default(0)
+  totalAssignments      Int      @default(0)
+
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  courses               Course[]
+  researchProjects      ResearchProject[]
+  publications          Publication[]
+  assignments           Assignment[]
+  notices               Notice[]
+
+  recentActivities      Json?    // [{ action, timestamp, details }, ...]
+  upcomingTasks         Json?    // [{ title, dueDate, priority: "HIGH" }, ...]
+
+  @@map("faculties")
+}
+
+// ====================== ADMIN ======================
+model Admin {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  fullName        String
+  adminId         String   @unique  // AD2024001
+  roleTitle       String   // "System Administrator"
+  department      String   // "Administration"
+  accessLevel     String   // "Full Administrative Access"
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  recentActivities Json?   // System-wide logs: [{ action, timestamp, status, details }, ...]
+
+  @@map("admins")
+}
+
+// ====================== SHARED ACADEMIC MODELS ======================
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique  // "Computer Science & Engineering"
+  code        String   @unique
+  description String?
+  headId      String?  // Faculty ID who is head
+
+  students    Student[]
+  faculty     Faculty[]
+  courses     Course[]
+
+  @@map("departments")
+}
+
+model Course {
+  id            String   @id @default(uuid())
+  code          String   // CSE401
+  name          String   // Software Engineering
+  department    String
+  credits       Int
+  schedule      String?  // "TTH 15:00-16:30" or JSON for more complex
+  semester      String   // "Spring 2024"
+  description   String?
+
+  facultyId     String
+  faculty       Faculty  @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  enrollments   Enrollment[]
+  assignments   Assignment[]
+  attendances   Attendance[]
+  results       Result[]
+
+  @@unique([code, semester])
+  @@map("courses")
+}
+
+// ====================== ENROLLMENT & ACADEMIC PROGRESS ======================
+
+model Enrollment {
+  id            String   @id @default(uuid())
+  studentId     String
+  courseId      String
+  semester      String
+  enrolledAt    DateTime @default(now())
+  status        String   @default("ACTIVE")  // ACTIVE, DROPPED, COMPLETED
+
+  student       Student  @relation(fields: [studentId], references: [id])
+  course        Course   @relation(fields: [courseId], references: [id])
+
+  @@unique([studentId, courseId, semester])
+  @@map("enrollments")
+}
+
+model Result {
+  id            String   @id @default(uuid())
+  studentId     String
+  courseId      String
+  semester      String
+  grade         String   // "A+", "B", "B+" etc.
+  marks         Float?
+  creditsEarned Int?
+
+  student       Student  @relation(fields: [studentId], references: [id])
+  course        Course   @relation(fields: [courseId], references: [id])
+
+  @@unique([studentId, courseId, semester])
+  @@map("results")
+}
+
+model Attendance {
+  id            String   @id @default(uuid())
+  studentId     String
+  courseId      String
+  date          DateTime
+  status        String   // "PRESENT", "ABSENT", "LATE"
+  remarks       String?
+
+  student       Student  @relation(fields: [studentId], references: [id])
+  course        Course   @relation(fields: [courseId], references: [id])
+
+  @@map("attendances")
+}
+
+// ====================== ASSIGNMENT & NOTICE ======================
+
+model Assignment {
+  id          String   @id @default(uuid())
+  title       String
+  courseId    String
+  facultyId   String
+  dueDate     DateTime
+  description String?
+  maxMarks    Float?
+
+  course      Course   @relation(fields: [courseId], references: [id])
+  faculty     Faculty  @relation(fields: [facultyId], references: [id])
+
+  @@map("assignments")
+}
+
+model Notice {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  type        String   // "GENERAL", "EXAM", "EVENT", "ACADEMIC"
+  postedById  String   // Faculty or Admin ID
+  postedAt    DateTime @default(now())
+  targetRole  Role?    // null = all, or specific role
+
+  faculty     Faculty? @relation(fields: [postedById], references: [id]) // if posted by faculty
+  // You can add admin relation if needed
+
+  @@map("notices")
+}
+
+// ====================== RESEARCH & PUBLICATION ======================
+
+model ResearchProject {
+  id              String   @id @default(uuid())
+  title           String
+  description     String?
+  status          String   // "ONGOING", "COMPLETED", "PROPOSAL"
+  startDate       DateTime
+  endDate         DateTime?
+  collaborations  Int      @default(0)
+
+  facultyId       String
+  faculty         Faculty  @relation(fields: [facultyId], references: [id])
+
+  @@map("research_projects")
+}
+
+model Publication {
+  id        String   @id @default(uuid())
+  title     String
+  year      Int
+  journal   String?
+  doi       String?
+  facultyId String
+
+  faculty   Faculty  @relation(fields: [facultyId], references: [id])
+
+  @@map("publications")
+}
+
+// ====================== FEE & FINANCE ======================
+
+model FeePayment {
+  id              String        @id @default(uuid())
+  studentId       String
+  semester        String
+  amount          Float
+  type            String        // "SEMESTER_FEE", "EXAM_FEE", "LIBRARY_FEE", "LAB_FEE"
+  status          PaymentStatus @default(PENDING)
+  paidAt          DateTime?
+  transactionId   String?
+
+  student         Student       @relation(fields: [studentId], references: [id])
+
+  @@map("fee_payments")
+}
+
+// ====================== SYSTEM / AUDIT (Optional but useful for Admin) ======================
+
+model SystemLog {
+  id          String   @id @default(uuid())
+  action      String
+  performedBy String?  // User ID
+  timestamp   DateTime @default(now())
+  details     Json?
+  status      String   // "SUCCESS", "INFO", "WARNING", "ERROR"
+
+  @@map("system_logs")
+}
