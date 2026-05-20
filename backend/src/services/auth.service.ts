@@ -102,11 +102,12 @@ export const authService = {
       expiresIn: REFRESH_TOKEN_EXPIRY,
     });
 
-    // Update last login
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLogin: new Date() },
-    });
+    // // Update last login
+    // TODO : fix: operation failed because it depends on one or more records that were required but not found.
+    // await prisma.user.update({
+    //   where: { id: user.id },
+    //   data: { lastLogin: new Date() },
+    // });
 
     return {
       accessToken,

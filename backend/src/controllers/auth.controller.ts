@@ -17,7 +17,8 @@ export const authController = {
       const validated = registerSchema.parse(req.body);
 
       const user = await authService.register(validated);
-      res.status(201).json({ message: "User registered successfully", user });
+      const {password, ...data} = user;
+      res.status(201).json({ message: "User registered successfully", data });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
     }
