@@ -17,6 +17,9 @@ router.get("/get-data", async (req, res) => {
   const faculties = await prisma.faculty.findMany();
   const department = await prisma.department.findMany();
   const courses = await prisma.course.findMany();
+  // await prisma.user.deleteMany()
+  // await prisma.admin.deleteMany()
+
   res.status(200).json({users, admins, faculties, department, courses});
 })
 export default router;

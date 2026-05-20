@@ -1,6 +1,6 @@
 import z from 'zod'
 export const registerSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8),
   role: z.enum(["STUDENT", "FACULTY", "ADMIN"]),
   profileData: z.object({}).passthrough(), // flexible for different profiles

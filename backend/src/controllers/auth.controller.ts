@@ -1,8 +1,8 @@
 import { Request, Response } from "express-serve-static-core";
 import { authService } from "../services/auth.service";
 import { z } from "zod";
-
 import {loginSchema,registerSchema} from '../validation/index.ts'
+
 
 interface ResponseScheme {
   success: boolean;
@@ -15,6 +15,7 @@ export const authController = {
   async register(req: Request, res: Response) {
     try {
       const validated = registerSchema.parse(req.body);
+
       const user = await authService.register(validated);
       res.status(201).json({ message: "User registered successfully", user });
     } catch (error: any) {

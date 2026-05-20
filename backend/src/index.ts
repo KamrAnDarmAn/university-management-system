@@ -1,8 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
-dotenv.config();
-import { prisma } from "./lib/prisma";
 import cors from "cors";
+dotenv.config();
 
 // Routes
 import authRoutes from "./routes/auth.routes";

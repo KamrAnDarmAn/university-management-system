@@ -1,8 +1,9 @@
 import { JwtPayload } from "@/types";
-import { PrismaClient, Role } from "@prisma/client";
+import {  Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
+import {generateRoleId} from "../lib/utils.ts";
 
 const ACCESS_TOKEN_EXPIRY = "15m";
 const REFRESH_TOKEN_EXPIRY = "1d";
@@ -20,15 +21,17 @@ export const authService = {
     if (existingUser) throw new Error("User already exists");
 
     const hashedPassword = await bcrypt.hash(password, 12);
+    const roleId = generateRoleId(role as Role)
+
 
     const user = await prisma.user.create({
       data: {
         email,
         password: hashedPassword,
         role,
-        ...(role === "STUDENT" && { student: { create: profileData } }),
-        ...(role === "FACULTY" && { faculty: { create: profileData } }),
-        ...(role === "ADMIN" && { admin: { create: profileData } }),
+        ...(role === "STUDENT" && { student: { create: {...profileData, studentId:roleId} } }),
+        ...(role === "FACULTY" && { faculty: {...profileData, facultyId:roleId} }),
+        ...(role === "ADMIN" && { admin: {...profileData,adminId: roleId} }),
       },
       include: {
         student: true,
