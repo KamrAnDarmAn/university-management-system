@@ -25,20 +25,20 @@ export const authService = {
 
 
     const user = await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-        role,
-        ...(role === "STUDENT" && { student: { create: {...profileData, studentId:roleId} } }),
-        ...(role === "FACULTY" && { faculty: {...profileData, facultyId:roleId} }),
-        ...(role === "ADMIN" && { admin: {...profileData,adminId: roleId} }),
-      },
-      include: {
-        student: true,
-        faculty: true,
-        admin: true,
-      },
-    });
+        data: {
+          email,
+          password: hashedPassword,
+          role,
+          ...(role === "STUDENT" && { student: { create: { studentId: roleId, ...profileData} } }),
+          ...(role === "FACULTY" && { faculty: { create: { facultyId: roleId, ...profileData}  } }),
+          ...(role === "ADMIN" && { admin: { create: { adminId: roleId, ...profileData}  } }),
+        },
+        include: {
+          student: true,
+          faculty: true,
+          admin: true,
+        },
+    })
 
     return user;
   },
