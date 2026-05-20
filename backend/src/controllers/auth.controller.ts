@@ -1,18 +1,15 @@
-import { Request, Response } from "express";
+import { Request, Response } from "express-serve-static-core";
 import { authService } from "../services/auth.service";
 import { z } from "zod";
 
-const registerSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-  role: z.enum(["STUDENT", "FACULTY", "ADMIN"]),
-  profileData: z.object({}).passthrough(), // flexible for different profiles
-});
+import {loginSchema,registerSchema} from '../validation/index.ts'
 
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string(),
-});
+interface ResponseScheme {
+  success: boolean;
+  message: string;
+  user?: any | null;
+  error?: string | null;
+}
 
 export const authController = {
   async register(req: Request, res: Response) {
@@ -25,10 +22,30 @@ export const authController = {
     }
   },
 
-  async login(req: Request, res: Response) {
+  async login(
+    req: Request<any, any, z.infer<typeof loginSchema>>,
+    res: Response<ResponseScheme>,
+  ) {
     try {
-      const { email, password } = loginSchema.parse(req.body);
-      const result = await authService.login(email, password);
+      const validate = loginSchema.safeParse(req.body);
+      if (!validate.success) {
+        const errorMessages = validate.error.issues
+          .map((issue) => issue.message)
+          .join(", ");
+
+        return res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          user: null,
+          error: errorMessages,
+        });
+      }
+
+      const result = await authService.login(
+        validate.data.id,
+        validate.data.password,
+        validate.data.role,
+      );
 
       // Set refresh token as httpOnly cookie (secure)
       res.cookie("refreshToken", result.refreshToken, {
@@ -38,9 +55,19 @@ export const authController = {
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
-      res.json({ accessToken: result.accessToken, user: result.user });
+      res.json({
+        success: true,
+        message: "User logged in successfully",
+        user: result.user,
+        error: null,
+      });
     } catch (error: any) {
-      res.status(401).json({ error: error.message });
+      res.status(401).json({
+        success: false,
+        message: "",
+        user: null,
+        error: error.message,
+      });
     }
   },
 

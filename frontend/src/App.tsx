@@ -4,8 +4,9 @@ import { LoginPage } from './components/LoginPage';
 import { StudentDashboard } from './components/StudentDashboard';
 import { FacultyDashboard } from './components/FacultyDashboard';
 import { AdminDashboard } from './components/AdminDashboard';
+import { Toaster } from 'sonner';
 
-type UserRole = 'student' | 'faculty' | 'admin' | null;
+type UserRole = 'STUDENT' | 'FACULTY' | 'ADMIN' | null;
 type Page = 'home' | 'login' | 'dashboard';
 
 export default function App() {
@@ -63,11 +64,11 @@ export default function App() {
           />
         );
       case 'dashboard':
-        if (userRole === 'student') {
+        if (userRole === 'STUDENT') {
           return <StudentDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
-        } else if (userRole === 'faculty') {
+        } else if (userRole === 'FACULTY') {
           return <FacultyDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
-        } else if (userRole === 'admin') {
+        } else if (userRole === 'ADMIN') {
           return <AdminDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
         }
         break;
@@ -79,6 +80,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {renderCurrentPage()}
+      <Toaster />
     </div>
   );
 }

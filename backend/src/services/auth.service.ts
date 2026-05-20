@@ -2,11 +2,10 @@ import { JwtPayload } from "@/types";
 import { PrismaClient, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import {prisma} from "../lib/prisma";
-
+import { prisma } from "../lib/prisma";
 
 const ACCESS_TOKEN_EXPIRY = "15m";
-const REFRESH_TOKEN_EXPIRY = "7d";
+const REFRESH_TOKEN_EXPIRY = "1d";
 
 export const authService = {
   async register(data: {
@@ -41,24 +40,58 @@ export const authService = {
     return user;
   },
 
-  async login(email: string, password: string) {
-    const user = await prisma.user.findUnique({
-      where: { email },
-      include: { student: true, faculty: true, admin: true },
-    });
+  async login(id: string, password: string, role: string) {
+    // const user = await prisma.user.findUnique({
+    //   where: { id: id },
+    //   include: { student: true, faculty: true, admin: true },
+    // });
 
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    let user;
+
+    switch (role) {
+      case "STUDENT":
+        user = await prisma.student.findUnique({
+          where: {
+            studentId: id,
+          },
+          include: {
+            user: true,
+          },
+        });
+        break;
+      case "ADMIN":
+        user = await prisma.admin.findUnique({
+          where: {
+            adminId: id,
+          },
+          include: {
+            user: true,
+          },
+        });
+        break;
+      case "FACULTY":
+        user = await prisma.faculty.findUnique({
+          where: {
+            employeeId: id,
+          },
+          include: {
+            user: true,
+          },
+        });
+        break;
+    }
+
+    if (!user || !(await bcrypt.compare(password, user.user.password))) {
       throw new Error("Invalid credentials");
     }
 
-    if (!user.isActive) throw new Error("Account is deactivated");
+    if (!user.user.isActive) throw new Error("Account is deactivated");
 
     const payload: JwtPayload = {
       userId: user.id,
-      email: user.email,
-      role: user.role,
+      email: user.user.email,
+      role: user.user.role,
     };
-
     const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, {
       expiresIn: ACCESS_TOKEN_EXPIRY,
     });
@@ -75,7 +108,7 @@ export const authService = {
     return {
       accessToken,
       refreshToken,
-      user: { ...user, password: undefined },
+      user: { ...user, password: null },
     };
   },
 

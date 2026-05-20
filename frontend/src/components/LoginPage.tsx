@@ -7,6 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Badge } from './ui/badge';
 import { ArrowLeft, Moon, Sun, User, UserCheck, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
+import { BASE_URL } from '../constants';
+import { toast } from 'sonner';
 
 interface LoginPageProps {
     onLogin: (role: 'student' | 'faculty' | 'admin') => void;
@@ -22,10 +24,31 @@ export function LoginPage({ onLogin, onBack, isDarkMode, onThemeToggle }: LoginP
         password: ''
     });
 
-    const handleLogin = (role: 'student' | 'faculty' | 'admin') => {
-        // Demo login - in real app, this would validate against backend
-        if (credentials.id && credentials.password) {
-            onLogin(role);
+    const handleLogin = async (role: 'STUDENT' | 'FACULTY' | 'ADMIN') => {
+        try {
+
+            const res = await fetch(`${BASE_URL}/auth/login`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    id: credentials.id,
+                    password: credentials.password,
+                    role
+                }),
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            const result = await res.json();
+            if (credentials.id && credentials.password) {
+                onLogin(role);
+            }
+            if (!result.success) {
+                toast.error(result.error || "Login failed");
+                return;
+            }
+
+        } catch (error: any) {
+            console.error("Login error:", error?.message || error);
         }
     };
 

@@ -7,7 +7,8 @@ export const authenticate = (
   res: Response,
   next: NextFunction,
 ) => {
-  const authHeader = req.headers?.authorization;
+  const authHeader = req.headers.get("Authorization");
+
   const token = authHeader?.split(" ")[1];
 
   if (!token) return res.status(401).json({ error: "Access token required" });
