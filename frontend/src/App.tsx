@@ -1,86 +1,110 @@
-import React, { useState, useEffect } from 'react';
-import { HomePage } from './components/HomePage';
-import { LoginPage } from './components/LoginPage';
-import { StudentDashboard } from './components/StudentDashboard';
-import { FacultyDashboard } from './components/FacultyDashboard';
-import { AdminDashboard } from './components/AdminDashboard';
-import { Toaster } from 'sonner';
+// import React, { useState, useEffect } from 'react';
+// import { HomePage } from './components/HomePage';
+// import { LoginPage } from './components/LoginPage';
+// import { StudentDashboard } from './components/StudentDashboard';
+// import { FacultyDashboard } from './components/FacultyDashboard';
+// import { AdminDashboard } from './components/AdminDashboard';
+// import { Toaster } from 'sonner';
+//
+// export type UserRole = 'STUDENT' | 'FACULTY' | 'ADMIN' | null;
+// type Page = 'home' | 'login' | 'dashboard';
+//
+// export default function App() {
+//   const [currentPage, setCurrentPage] = useState<Page>('home');
+//   const [userRole, setUserRole] = useState<UserRole>(null);
+//   const [isDarkMode, setIsDarkMode] = useState(false);
+//
+//   useEffect(() => {
+//     // Check for saved theme preference
+//     const savedTheme = localStorage.getItem('theme');
+//     if (savedTheme === 'dark') {
+//       setIsDarkMode(true);
+//       document.documentElement.classList.add('dark');
+//     }
+//   }, []);
+//
+//   const toggleTheme = () => {
+//     setIsDarkMode(!isDarkMode);
+//     if (!isDarkMode) {
+//       document.documentElement.classList.add('dark');
+//       localStorage.setItem('theme', 'dark');
+//     } else {
+//       document.documentElement.classList.remove('dark');
+//       localStorage.setItem('theme', 'light');
+//     }
+//   };
+//
+//   const handleLogin = (role: UserRole) => {
+//     setUserRole(role);
+//     setCurrentPage('dashboard');
+//   };
+//
+//   const handleLogout = () => {
+//     setUserRole(null);
+//     setCurrentPage('home');
+//   };
+//
+//   const renderCurrentPage = () => {
+//     switch (currentPage) {
+//       case 'home':
+//         return (
+//           <HomePage
+//             onLoginClick={() => setCurrentPage('login')}
+//             onThemeToggle={toggleTheme}
+//             isDarkMode={isDarkMode}
+//           />
+//         );
+//       case 'login':
+//         return (
+//           <LoginPage
+//             onLogin={handleLogin}
+//             onBack={() => setCurrentPage('home')}
+//             isDarkMode={isDarkMode}
+//             onThemeToggle={toggleTheme}
+//           />
+//         );
+//       case 'dashboard':
+//         if (userRole === 'STUDENT') {
+//           return <StudentDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
+//         } else if (userRole === 'FACULTY') {
+//           return <FacultyDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
+//         } else if (userRole === 'ADMIN') {
+//           return <AdminDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
+//         }
+//         break;
+//       default:
+//         return(
+//             <HomePage
+//                 onLoginClick={() => setCurrentPage('login')}
+//                 onThemeToggle={toggleTheme}
+//                 isDarkMode={isDarkMode}
+//            />
+//         );
+//     }
+//   };
+//
+//   return (
+//     <div className="min-h-screen bg-background text-foreground">
+//       {renderCurrentPage()}
+//       <Toaster />
+//     </div>
+//   );
+// }
 
-type UserRole = 'STUDENT' | 'FACULTY' | 'ADMIN' | null;
-type Page = 'home' | 'login' | 'dashboard';
+import { Route, Routes } from "react-router-dom";
+import { LoginPage } from "./components/LoginPage";
+import { HomePage } from "./components/HomePage";
+import { useSession } from "./store/authStore";
 
-export default function App() {
-  const [currentPage, setCurrentPage] = useState<Page>('home');
-  const [userRole, setUserRole] = useState<UserRole>(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  useEffect(() => {
-    // Check for saved theme preference
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setIsDarkMode(true);
-      document.documentElement.classList.add('dark');
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  };
-
-  const handleLogin = (role: UserRole) => {
-    setUserRole(role);
-    setCurrentPage('dashboard');
-  };
-
-  const handleLogout = () => {
-    setUserRole(null);
-    setCurrentPage('home');
-  };
-
-  const renderCurrentPage = () => {
-    switch (currentPage) {
-      case 'home':
-        return (
-          <HomePage
-            onLoginClick={() => setCurrentPage('login')}
-            onThemeToggle={toggleTheme}
-            isDarkMode={isDarkMode}
-          />
-        );
-      case 'login':
-        return (
-          <LoginPage
-            onLogin={handleLogin}
-            onBack={() => setCurrentPage('home')}
-            isDarkMode={isDarkMode}
-            onThemeToggle={toggleTheme}
-          />
-        );
-      case 'dashboard':
-        if (userRole === 'STUDENT') {
-          return <StudentDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
-        } else if (userRole === 'FACULTY') {
-          return <FacultyDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
-        } else if (userRole === 'ADMIN') {
-          return <AdminDashboard onLogout={handleLogout} isDarkMode={isDarkMode} onThemeToggle={toggleTheme} />;
-        }
-        break;
-      default:
-        return <HomePage onLoginClick={() => setCurrentPage('login')} onThemeToggle={toggleTheme} isDarkMode={isDarkMode} />;
-    }
-  };
-
+const App = () => {
+  const session = useSession(state => state)
+  console.log('USER IS THERE: ', session)
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {renderCurrentPage()}
-      <Toaster />
-    </div>
-  );
+    <Routes>
+      <Route index element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+    </Routes>
+  )
 }
+
+export default App;

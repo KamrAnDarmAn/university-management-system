@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
@@ -7,49 +7,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Badge } from './ui/badge';
 import { ArrowLeft, Moon, Sun, User, UserCheck, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
-import { BASE_URL } from '../constants';
-import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
+import { useSession } from '../store/authStore';
 
-interface LoginPageProps {
-    onLogin: (role: 'student' | 'faculty' | 'admin') => void;
-    onBack: () => void;
-    isDarkMode: boolean;
-    onThemeToggle: () => void;
-}
 
-export function LoginPage({ onLogin, onBack, isDarkMode, onThemeToggle }: LoginPageProps) {
+
+export function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
+    const session = useSession(state => state);
     const [credentials, setCredentials] = useState({
         id: '',
-        password: ''
+        password: '',
+        role: ''
     });
 
     const handleLogin = async (role: 'STUDENT' | 'FACULTY' | 'ADMIN') => {
-        try {
-
-            const res = await fetch(`${BASE_URL}/auth/login`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    id: credentials.id,
-                    password: credentials.password,
-                    role
-                }),
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
-            const result = await res.json();
-            if (credentials.id && credentials.password) {
-                onLogin(role);
-            }
-            if (!result.success) {
-                toast.error(result.error || "Login failed");
-                return;
-            }
-
-        } catch (error: any) {
-            console.error("Login error:", error?.message || error);
-        }
+        const res = await session.login({ ...credentials, role })
+        console.log('RESULT: ', res)
     };
 
     const demoCredentials = {
@@ -64,8 +38,10 @@ export function LoginPage({ onLogin, onBack, isDarkMode, onThemeToggle }: LoginP
             <header className="bg-background/80 backdrop-blur-md border-b sticky top-0 z-50">
                 <div className="container mx-auto px-4 py-4 flex  items-center justify-between">
                     <div className="flex items-center space-x-4">
-                        <Button variant="ghost" size="icon" onClick={onBack}>
-                            <ArrowLeft className="h-5 w-5" />
+                        <Button variant="ghost" size="icon">
+                            <Link to='/'>
+                                <ArrowLeft className="h-5 w-5" />
+                            </Link>
                         </Button>
                         <img src={universityLogo} alt="University" className="h-12 w-auto" />
                         <div>
@@ -73,13 +49,13 @@ export function LoginPage({ onLogin, onBack, isDarkMode, onThemeToggle }: LoginP
                             <p className="text-sm text-muted-foreground">Secure Login</p>
                         </div>
                     </div>
-                    <Button
+                    {/* <Button
                         variant="ghost"
                         size="icon"
                         onClick={onThemeToggle}
                     >
                         {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                    </Button>
+                    </Button> */}
                 </div>
             </header>
 
@@ -145,7 +121,7 @@ export function LoginPage({ onLogin, onBack, isDarkMode, onThemeToggle }: LoginP
                                         </div>
                                         <Button
                                             className="w-full bg-linear-to-r from-green-600 py-5 to-blue-600 hover:from-green-700 hover:to-blue-700"
-                                            onClick={() => handleLogin('student')}
+                                            onClick={() => handleLogin('STUDENT')}
                                         >
                                             Login as Student
                                         </Button>
@@ -194,7 +170,7 @@ export function LoginPage({ onLogin, onBack, isDarkMode, onThemeToggle }: LoginP
                                         </div>
                                         <Button
                                             className="w-full bg-linear-to-r py-5 from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                                            onClick={() => handleLogin('faculty')}
+                                            onClick={() => handleLogin('FACULTY')}
                                         >
                                             Login as Faculty
                                         </Button>
@@ -243,7 +219,7 @@ export function LoginPage({ onLogin, onBack, isDarkMode, onThemeToggle }: LoginP
                                         </div>
                                         <Button
                                             className="w-full bg-linear-to-r py-5 from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700"
-                                            onClick={() => handleLogin('admin')}
+                                            onClick={() => handleLogin('ADMIN')}
                                         >
                                             Login as Admin
                                         </Button>

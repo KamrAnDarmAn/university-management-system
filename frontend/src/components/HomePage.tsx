@@ -3,14 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import { Moon, Sun, GraduationCap, Users, BookOpen, Award, Zap, Shield, Smartphone, Globe } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
+import Navbar from './Navbar';
+import { Link } from 'react-router-dom';
 
-interface HomePageProps {
-    onLoginClick: () => void;
-    onThemeToggle: () => void;
-    isDarkMode: boolean;
-}
 
-export function HomePage({ onLoginClick, onThemeToggle, isDarkMode }: HomePageProps) {
+
+export function HomePage() {
     const features = [
         {
             icon: <GraduationCap className="h-8 w-8" />,
@@ -71,39 +69,16 @@ export function HomePage({ onLoginClick, onThemeToggle, isDarkMode }: HomePagePr
     return (
         <div className="min-h-screen">
             {/* Header */}
-            <header className="bg-background/80 backdrop-blur-md border-b sticky top-0 z-50">
-                <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                        <img src={universityLogo} alt="University" className="h-12 w-auto" />
-                        <div>
-                            <h1 className="text-lg font-bold">University</h1>
-                            <p className="text-sm text-muted-foreground">Knowledge for Innovation and Change</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={onThemeToggle}
-                            className="relative"
-                        >
-                            {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                        </Button>
-                        <Button onClick={onLoginClick} className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700">
-                            Login Portal
-                        </Button>
-                    </div>
-                </div>
-            </header>
+            <Navbar />
 
             {/* Hero Section */}
-            <section className="py-20 px-4 bg-gradient-to-br from-blue-50 via-green-50 to-purple-50 dark:from-blue-950 dark:via-green-950 dark:to-purple-950">
+            <section className="py-20 px-4 bg-linear-to-br from-blue-50 via-green-50 to-purple-50 dark:from-blue-950 dark:via-green-950 dark:to-purple-950">
                 <div className="container mx-auto text-center">
                     <div className="max-w-4xl mx-auto">
-                        <Badge className="mb-6 bg-gradient-to-r from-green-100 to-blue-100 text-green-800 dark:from-green-900 dark:to-blue-900 dark:text-green-200">
+                        <Badge className="mb-6 bg-linear-to-r from-green-100 to-blue-100 text-green-800 dark:from-green-900 dark:to-blue-900 dark:text-green-200">
                             🚀 All-in-One University Management Platform
                         </Badge>
-                        <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-green-600 to-purple-600 bg-clip-text text-transparent">
+                        <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-linear-to-r from-blue-600 via-green-600 to-purple-600 bg-clip-text text-transparent">
 
                         </h1>
                         <p className="text-xl md:text-2xl mb-8 text-muted-foreground max-w-3xl mx-auto">
@@ -112,10 +87,11 @@ export function HomePage({ onLoginClick, onThemeToggle, isDarkMode }: HomePagePr
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <Button
                                 size="lg"
-                                onClick={onLoginClick}
-                                className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-lg px-8 py-6"
+                                className="bg-linear-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-lg px-8 py-6"
                             >
-                                Access Your Portal
+                                <Link to='/login'>
+                                    Access Your Portal
+                                </Link>
                             </Button>
                             <Button
                                 size="lg"
@@ -146,7 +122,7 @@ export function HomePage({ onLoginClick, onThemeToggle, isDarkMode }: HomePagePr
                             <Card key={index} className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-2 hover:border-primary/20">
                                 <CardHeader className="pb-4">
                                     <div className="flex items-start justify-between">
-                                        <div className="p-3 rounded-lg bg-gradient-to-br from-blue-100 to-green-100 dark:from-blue-900 dark:to-green-900 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+                                        <div className="p-3 rounded-lg bg-linear-to-br from-blue-100 to-green-100 dark:from-blue-900 dark:to-green-900 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
                                             {feature.icon}
                                         </div>
                                         <Badge variant="secondary" className="text-xs">
@@ -215,7 +191,7 @@ export function HomePage({ onLoginClick, onThemeToggle, isDarkMode }: HomePagePr
             </section>
 
             {/* CTA Section */}
-            <section className="py-20 px-4 bg-gradient-to-r from-green-600 to-blue-600 text-white">
+            <section className="py-20 px-4 bg-linear-to-r from-green-600 to-blue-600 text-white">
                 <div className="container mx-auto text-center">
                     <h2 className="text-3xl md:text-4xl font-bold mb-6">
                         Ready to Experience the Future?
@@ -225,7 +201,6 @@ export function HomePage({ onLoginClick, onThemeToggle, isDarkMode }: HomePagePr
                     </p>
                     <Button
                         size="lg"
-                        onClick={onLoginClick}
                         className="bg-white text-green-600 hover:bg-gray-100 text-lg px-8 py-6"
                     >
                         Get Started Today
