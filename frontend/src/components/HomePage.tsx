@@ -141,7 +141,7 @@ export function HomePage() {
             </section>
 
             {/* Departments */}
-            <section className="py-20 px-4 bg-gradient-to-br from-slate-50 to-gray-100 dark:from-slate-900 dark:to-gray-900">
+            <section className="py-20 px-4 bg-linear-to-br from-slate-50 to-gray-100 dark:from-slate-900 dark:to-gray-900">
                 <div className="container mx-auto">
                     <div className="text-center mb-16">
                         <h2 className="text-3xl md:text-4xl font-bold mb-4">

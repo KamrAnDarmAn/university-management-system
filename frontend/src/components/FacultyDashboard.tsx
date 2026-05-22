@@ -16,7 +16,7 @@ interface FacultyDashboardProps {
     onThemeToggle: () => void;
 }
 
-export function FacultyDashboard({ onLogout, isDarkMode, onThemeToggle }: FacultyDashboardProps) {
+export function FacultyDashboard() {
     const [activeNotifications, setActiveNotifications] = useState(2);
 
     // Mock faculty data
@@ -79,10 +79,10 @@ export function FacultyDashboard({ onLogout, isDarkMode, onThemeToggle }: Facult
                                 </Badge>
                             )}
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={onThemeToggle}>
-                            {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+                        <Button variant="ghost" size="icon" >
+                            {true ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                         </Button>
-                        <Button variant="ghost" onClick={onLogout} className="flex items-center gap-2">
+                        <Button variant="ghost" className="flex items-center gap-2">
                             <LogOut className="h-4 w-4" />
                             Logout
                         </Button>

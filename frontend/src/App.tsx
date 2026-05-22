@@ -91,18 +91,43 @@
 //   );
 // }
 
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useNavigate } from "react-router-dom";
 import { LoginPage } from "./components/LoginPage";
 import { HomePage } from "./components/HomePage";
-import { useSession } from "./store/authStore";
+import { useSession } from "./store/useSession";
+import { AdminDashboard } from "./components/AdminDashboard";
+import { FacultyDashboard } from "./components/FacultyDashboard";
+import { StudentDashboard } from "./components/StudentDashboard";
+import { useEffect } from "react";
 
 const App = () => {
+  const navigate = useNavigate()
   const session = useSession(state => state)
-  console.log('USER IS THERE: ', session)
+  useEffect(() => {
+    console.log(session.user)
+    if (session.user) {
+      switch (session.user.user.role) {
+        case 'STUDENT':
+          navigate('/student/dashboard')
+          break;
+        case 'Faculty':
+          navigate('/faculty/dashboard')
+          break;
+        case 'ADMIN':
+          navigate('/admin/dashboard')
+          break;
+      }
+    }
+  }, [])
   return (
     <Routes>
       <Route index element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
+
+      <Route path="/admin/dashboard" element={<AdminDashboard />} />
+      <Route path="/faculty/dashboard" element={<FacultyDashboard />} />
+      <Route path="/student/dashboard" element={<StudentDashboard />} />
+
     </Routes>
   )
 }

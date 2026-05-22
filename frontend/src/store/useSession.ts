@@ -2,7 +2,36 @@ import { toast } from "sonner";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
-export const useSession = create(
+interface Credentials {
+  id: string;
+  password: string;
+  role: "ADMIN" | "FACULTY" | "STUDENT";
+}
+interface User {
+  accessLevel: string;
+  adminId: string;
+  department: string;
+  fullName: string;
+  id: string;
+  recentActivities: any;
+  roleTitle: string;
+  user: {
+    id: string;
+    email: string;
+    role: "ADMIN" | "STUDENT" | "FACULTY";
+    isActive: boolean;
+  };
+  userId: string;
+}
+interface Session {
+  user: User | null;
+  isLoading: boolean;
+  error: any;
+  login: (credentials: Credentials) => void;
+  logout: () => void;
+  token: string | null;
+}
+export const useSession = create<Session>()(
   persist(
     (set) => ({
       user: null,
@@ -10,7 +39,7 @@ export const useSession = create(
       isLoading: false,
       error: null,
 
-      login: async (credentials: { id: string; password: string }) => {
+      login: async (credentials: Credentials) => {
         set({ isLoading: true, error: null });
         try {
           // Replace with your actual backend login URL
@@ -28,7 +57,7 @@ export const useSession = create(
           console.log("USER|TOKEN", user, token);
 
           set({ user, token, isLoading: false });
-        } catch (err) {
+        } catch (err: any) {
           set({
             error: err.response?.data?.message || "Login failed",
             isLoading: false,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
@@ -7,8 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Badge } from './ui/badge';
 import { ArrowLeft, Moon, Sun, User, UserCheck, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
-import { Link } from 'react-router-dom';
-import { useSession } from '../store/authStore';
+import { Link, useLocation, useNavigate, useRoutes } from 'react-router-dom';
+import { useSession } from '../store/useSession';
 
 
 
@@ -20,12 +20,18 @@ export function LoginPage() {
         password: '',
         role: ''
     });
-
+    const navigate = useNavigate()
     const handleLogin = async (role: 'STUDENT' | 'FACULTY' | 'ADMIN') => {
         const res = await session.login({ ...credentials, role })
         console.log('RESULT: ', res)
     };
 
+    useEffect(() => {
+
+        if (session.user) {
+            navigate('/')
+        }
+    }, [])
     const demoCredentials = {
         student: { id: 'ST2024001', password: 'student123' },
         faculty: { id: 'FC2024001', password: 'faculty123' },
