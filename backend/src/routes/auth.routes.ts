@@ -1,14 +1,12 @@
 import { Router } from "express";
 import { authController } from "../controllers/auth.controller";
 import { authenticate } from "../middleware/auth.middleware";
-import {prisma} from "../lib/prisma.ts";
+import { prisma } from "../lib/prisma.ts";
 
 const router = Router();
 
 router.post("/register", authController.register);
 router.post("/login", authController.login);
-
-router.post("/refresh", authController.refresh);
 router.post("/logout", authenticate as any, authController.logout);
 
 router.get("/get-data", async (req, res) => {
@@ -20,6 +18,6 @@ router.get("/get-data", async (req, res) => {
   // await prisma.user.deleteMany()
   // await prisma.admin.deleteMany()
 
-  res.status(200).json({users, admins, faculties, department, courses});
-})
+  res.status(200).json({ users, admins, faculties, department, courses });
+});
 export default router;

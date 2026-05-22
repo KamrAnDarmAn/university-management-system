@@ -8,6 +8,7 @@ interface ResponseScheme {
   success: boolean;
   message: string;
   user?: any | null;
+  token?: string;
   error?: string | null;
 }
 
@@ -48,18 +49,19 @@ export const authController = {
         validate.data.role,
       );
 
-      // Set refresh token as httpOnly cookie (secure)
-      res.cookie("refreshToken", result.refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      });
+      // // Set refresh token as httpOnly cookie (secure)
+      // res.cookie("refreshToken", result.refreshToken, {
+      //   httpOnly: true,
+      //   secure: process.env.NODE_ENV === "production",
+      //   sameSite: "strict",
+      //   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      // });
 
       res.json({
         success: true,
         message: "User logged in successfully",
         user: result.user,
+        token: result.token,
         error: null,
       });
     } catch (error: any) {
@@ -69,19 +71,6 @@ export const authController = {
         user: null,
         error: error.message,
       });
-    }
-  },
-
-  async refresh(req: Request, res: Response) {
-    const refreshToken = req.cookies.refreshToken;
-    if (!refreshToken)
-      return res.status(401).json({ error: "No refresh token" });
-
-    try {
-      const newAccessToken = await authService.refreshToken(refreshToken);
-      res.json({ accessToken: newAccessToken });
-    } catch (error) {
-      res.status(401).json({ error: "Invalid refresh token" });
     }
   },
 

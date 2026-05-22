@@ -5,15 +5,17 @@ dotenv.config();
 
 // Routes
 import authRoutes from "./routes/auth.routes";
+import universityRoutes from "./routes/admin.routes";
 
 // Middleware
 const app = express();
 app.use(express.json());
-app.use(cors({ credentials: true }));
+app.use(cors());
 app.use("/api/auth", authRoutes);
+app.use("/admin", universityRoutes);
 
 const PORT = process.env.PORT || 4000;
 
 app.listen(PORT, () => {
-  console.log('Listening on port', PORT);
-})
+  console.log("Listening on port", PORT);
+});
