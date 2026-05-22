@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -15,8 +15,19 @@ import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
 
 
+interface UniversityStats {
+    totalStudents: number;
+    totalFaculty: number;
+    totalDepartments: number;
+    totalRevenue: number;
+    pendingFees: number;
+    collectedFees: number
+}
+
+
 export function AdminDashboard() {
     const [activeNotifications, setActiveNotifications] = useState(5);
+    const [universityStats, setUniversityStats] = useState<UniversityStats | null>(null)
     const navigate = useNavigate()
     const session = useSession();
     const profile = session.user;
@@ -26,15 +37,28 @@ export function AdminDashboard() {
             navigate('/')
     }, [])
 
+    useEffect(() => {
+        (async () => {
+            const res = await fetch('http://localhost:4000/admin/university-stats')
+            const result = await res.json()
+            if (result.success) {
+                setUniversityStats(result.data)
+            }
+        })()
+    }, [])
+
+    console.log('STATS: ', universityStats)
+
+
     // Mock admin data
-    const universityStats = {
-        totalStudents: 15243,
-        totalFaculty: 842,
-        totalDepartments: 52,
-        totalRevenue: 45500000,
-        pendingFees: 2350000,
-        collectedFees: 43150000
-    };
+    // const universityStats = {
+    //     totalStudents: 15243,
+    //     totalFaculty: 842,
+    //     totalDepartments: 52,
+    //     totalRevenue: 45500000,
+    //     pendingFees: 2350000,
+    //     collectedFees: 43150000
+    // };
 
     const departmentStats = [
         { name: "Computer Science & Engineering", students: 2180, faculty: 45, revenue: 8500000 },
@@ -175,7 +199,7 @@ export function AdminDashboard() {
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Students</p>
-                                                    <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{universityStats.totalStudents.toLocaleString()}</p>
+                                                    <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{universityStats?.totalStudents.toLocaleString()}</p>
                                                 </div>
                                                 <GraduationCap className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                                             </div>
@@ -187,7 +211,7 @@ export function AdminDashboard() {
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-green-600 dark:text-green-400">Total Faculty</p>
-                                                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{universityStats.totalFaculty}</p>
+                                                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{universityStats?.totalFaculty}</p>
                                                 </div>
                                                 <Users className="h-8 w-8 text-green-600 dark:text-green-400" />
                                             </div>
@@ -199,7 +223,7 @@ export function AdminDashboard() {
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Departments</p>
-                                                    <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">{universityStats.totalDepartments}</p>
+                                                    <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">{universityStats?.totalDepartments}</p>
                                                 </div>
                                                 <School className="h-8 w-8 text-purple-600 dark:text-purple-400" />
                                             </div>
@@ -211,7 +235,7 @@ export function AdminDashboard() {
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-orange-600 dark:text-orange-400">Total Revenue</p>
-                                                    <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">৳{(universityStats.totalRevenue / 1000000).toFixed(1)}M</p>
+                                                    <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">৳{(universityStats ? universityStats?.totalRevenue / 1000000 : '__').toFixed(1)}M</p>
                                                 </div>
                                                 <DollarSign className="h-8 w-8 text-orange-600 dark:text-orange-400" />
                                             </div>
