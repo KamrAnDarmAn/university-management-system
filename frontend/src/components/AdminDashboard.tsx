@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -7,28 +7,34 @@ import { Progress } from './ui/progress';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import {
     LogOut, Moon, Sun, Users, GraduationCap, DollarSign,
-    Bell, BarChart, TrendingUp, AlertTriangle, CheckCircle,
+    Bell, BarChart, TrendingUp, CheckCircle,
     School, FileText, Settings, Database, Shield
 } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
+import { useSession } from '../store/useSession';
+import { useNavigate } from 'react-router-dom';
 
-interface AdminDashboardProps {
-    onLogout: () => void;
-    isDarkMode: boolean;
-    onThemeToggle: () => void;
+
+async function fetchUniversityStats() {
+    const res = await fetch('http://localhost:4000/admin/university-stats')
+    return res;
 }
 
-export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDashboardProps) {
+export function AdminDashboard() {
     const [activeNotifications, setActiveNotifications] = useState(5);
+    const navigate = useNavigate()
+    const session = useSession();
+    const profile = session.user;
+
+    useEffect(() => {
+        if (!session.user && profile?.user.role !== 'ADMIN')
+            navigate('/')
+    }, [])
+
+    const data = use(fetchUniversityStats())
+    console.log('UNIVERSITY STATS: ', data)
 
     // Mock admin data
-    const adminData = {
-        name: "Mr. Rahman Ahmed",
-        id: "AD2024001",
-        role: "System Administrator",
-        department: "Administration",
-    };
-
     const universityStats = {
         totalStudents: 15243,
         totalFaculty: 842,
@@ -69,6 +75,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
         lastBackup: "2 hours ago"
     };
 
+
     return (
         <div className="min-h-screen bg-background">
             {/* Header */}
@@ -78,7 +85,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                         <img src={universityLogo} alt="University" className="h-10 w-auto" />
                         <div>
                             <h1 className="font-bold">Admin Portal</h1>
-                            <p className="text-sm text-muted-foreground">Welcome back, {adminData.name}</p>
+                            <p className="text-sm text-muted-foreground">Welcome back, Mr. {profile?.fullName}</p>
                         </div>
                     </div>
                     <div className="flex items-center space-x-4">
@@ -90,10 +97,10 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                                 </Badge>
                             )}
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={onThemeToggle}>
+                        {/* <Button variant="ghost" size="icon" onClick={onThemeToggle}>
                             {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                        </Button>
-                        <Button variant="ghost" onClick={onLogout} className="flex items-center gap-2">
+                        </Button> */}
+                        <Button variant="ghost" onClick={session.logout} className="flex items-center gap-2">
                             <LogOut className="h-4 w-4" />
                             Logout
                         </Button>
@@ -108,24 +115,24 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                         <Card className="mb-6">
                             <CardHeader className="text-center">
                                 <Avatar className="h-24 w-24 mx-auto mb-4">
-                                    <AvatarFallback className="text-lg bg-gradient-to-br from-red-500 to-orange-500 text-white">
-                                        {adminData.name.split(' ').map(n => n[0]).join('')}
+                                    <AvatarFallback className="text-lg bg-linear-to-br from-red-500 to-orange-500 text-white">
+                                        {profile?.fullName.split(' ').map(n => n[0]).join('')}
                                     </AvatarFallback>
                                 </Avatar>
-                                <CardTitle className="text-lg">{adminData.name}</CardTitle>
-                                <p className="text-sm text-muted-foreground">{adminData.id}</p>
-                                <Badge className="mt-2 bg-gradient-to-r from-red-600 to-orange-600">
-                                    {adminData.role}
+                                <CardTitle className="text-lg">{profile?.fullName}</CardTitle>
+                                <p className="text-sm text-muted-foreground">{profile?.adminId}</p>
+                                <Badge className="mt-2 bg-linear-to-r from-red-600 to-orange-600">
+                                    {profile?.roleTitle}
                                 </Badge>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div>
                                     <label className="text-sm font-medium text-muted-foreground">Department</label>
-                                    <p className="text-sm">{adminData.department}</p>
+                                    <p className="text-sm">{profile?.department}</p>
                                 </div>
                                 <div>
                                     <label className="text-sm font-medium text-muted-foreground">Access Level</label>
-                                    <p className="text-sm">Full Administrative Access</p>
+                                    <p className="text-sm">{profile?.accessLevel}</p>
                                 </div>
                             </CardContent>
                         </Card>
@@ -172,7 +179,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                             <TabsContent value="overview" className="space-y-6">
                                 {/* Key Metrics */}
                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                    <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800">
+                                    <Card className="bg-linear-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
@@ -184,7 +191,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                                         </CardContent>
                                     </Card>
 
-                                    <Card className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 border-green-200 dark:border-green-800">
+                                    <Card className="bg-linear-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 border-green-200 dark:border-green-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
@@ -196,7 +203,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                                         </CardContent>
                                     </Card>
 
-                                    <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 border-purple-200 dark:border-purple-800">
+                                    <Card className="bg-linear-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 border-purple-200 dark:border-purple-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
@@ -208,7 +215,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                                         </CardContent>
                                     </Card>
 
-                                    <Card className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
+                                    <Card className="bg-linear-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
@@ -322,7 +329,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                                     <h2 className="text-2xl font-bold">Student Management</h2>
                                     <div className="flex gap-2">
                                         <Button variant="outline">Export Data</Button>
-                                        <Button className="bg-gradient-to-r from-blue-600 to-green-600">Add Student</Button>
+                                        <Button className="bg-linear-to-r from-blue-600 to-green-600">Add Student</Button>
                                     </div>
                                 </div>
 
@@ -376,7 +383,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                                     <h2 className="text-2xl font-bold">Faculty Management</h2>
                                     <div className="flex gap-2">
                                         <Button variant="outline">Performance Review</Button>
-                                        <Button className="bg-gradient-to-r from-purple-600 to-pink-600">Add Faculty</Button>
+                                        <Button className="bg-linear-to-r from-purple-600 to-pink-600">Add Faculty</Button>
                                     </div>
                                 </div>
 
@@ -414,7 +421,7 @@ export function AdminDashboard({ onLogout, isDarkMode, onThemeToggle }: AdminDas
                                     <h2 className="text-2xl font-bold">Financial Management</h2>
                                     <div className="flex gap-2">
                                         <Button variant="outline">Generate Report</Button>
-                                        <Button className="bg-gradient-to-r from-green-600 to-blue-600">Export Data</Button>
+                                        <Button className="bg-linear-to-r from-green-600 to-blue-600">Export Data</Button>
                                     </div>
                                 </div>
 

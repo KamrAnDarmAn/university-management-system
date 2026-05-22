@@ -10,29 +10,6 @@ interface UniversityStats {
   collectedFees: number;
 }
 
-// const departmentStats = [
-//   {
-//     name: "Computer Science & Engineering",
-//     students: 2180,
-//     faculty: 45,
-//     revenue: 8500000,
-//   },
-//   {
-//     name: "Business Administration",
-//     students: 1950,
-//     faculty: 38,
-//     revenue: 7200000,
-//   },
-//   {
-//     name: "Electrical & Electronic Engineering",
-//     students: 1420,
-//     faculty: 32,
-//     revenue: 5800000,
-//   },
-//   { name: "Law", students: 980, faculty: 28, revenue: 4200000 },
-//   { name: "Pharmacy", students: 850, faculty: 25, revenue: 3800000 },
-// ];
-
 // const recentActivities = [
 //   {
 //     type: "student",
@@ -162,6 +139,12 @@ export const departmentStats = async (
   req: Request,
   res: Response<DepartmentResponse>,
 ) => {
+  //   {
+  //     name: "Computer Science & Engineering",
+  //     students: 2180,
+  //     faculty: 45,
+  //     revenue: 8500000,
+  //   }[],
   try {
     const departments = await prisma.department.findMany({
       include: {
