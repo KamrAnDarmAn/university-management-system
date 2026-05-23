@@ -100,10 +100,11 @@ export const authService = {
       role: user.user.role,
     };
     const token = jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, {
-      expiresIn: TOKEN_EXPIRY,
+      expiresIn: "1d",
     });
 
-    // Update last login
+    // // Update last login
+    // TODO : fix: operation failed because it depends on one or more records that were required but not found.
     // await prisma.user.update({
     //   where: { id: user.id },
     //   data: { lastLogin: new Date() },

@@ -15,7 +15,6 @@ import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
 
 
-<<<<<<< HEAD
 interface UniversityStats {
     totalStudents: number;
     totalFaculty: number;
@@ -30,15 +29,6 @@ interface UniversityStats {
 export function AdminDashboard() {
     const [activeNotifications, setActiveNotifications] = useState(5);
     const [universityStats, setUniversityStats] = useState<UniversityStats | null>(null)
-=======
-async function fetchUniversityStats() {
-    const res = await fetch('http://localhost:4000/admin/university-stats')
-    return res;
-}
-
-export function AdminDashboard() {
-    const [activeNotifications, setActiveNotifications] = useState(5);
->>>>>>> feature/admin-dashboard-data
     const navigate = useNavigate()
     const session = useSession();
     const profile = session.user;
@@ -48,7 +38,6 @@ export function AdminDashboard() {
             navigate('/')
     }, [])
 
-<<<<<<< HEAD
     useEffect(() => {
         (async () => {
             const res = await fetch('http://localhost:4000/admin/university-stats')
@@ -59,7 +48,6 @@ export function AdminDashboard() {
         })()
     }, [])
 
-    console.log('STATS: ', universityStats)
 
 
     // Mock admin data
@@ -71,20 +59,16 @@ export function AdminDashboard() {
     //     pendingFees: 2350000,
     //     collectedFees: 43150000
     // };
-=======
-    const data = use(fetchUniversityStats())
-    console.log('UNIVERSITY STATS: ', data)
 
     // Mock admin data
-    const universityStats = {
-        totalStudents: 15243,
-        totalFaculty: 842,
-        totalDepartments: 52,
-        totalRevenue: 45500000,
-        pendingFees: 2350000,
-        collectedFees: 43150000
-    };
->>>>>>> feature/admin-dashboard-data
+    // const universityStats = {
+    //     totalStudents: 15243,
+    //     totalFaculty: 842,
+    //     totalDepartments: 52,
+    //     totalRevenue: 45500000,
+    //     pendingFees: 2350000,
+    //     collectedFees: 43150000
+    // };
 
     const departmentStats = [
         { name: "Computer Science & Engineering", students: 2180, faculty: 45, revenue: 8500000 },

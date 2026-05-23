@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 import { prisma } from "../lib/prisma";
->>>>>>> feature/admin-dashboard-data
 import {
   departmentStats,
   universtyStats,
@@ -12,8 +9,6 @@ const router = Router();
 
 router.get("/university-stats", universtyStats);
 router.get("/department-stats", departmentStats);
-<<<<<<< HEAD
-=======
 
 router.post("/create-data", async (req, res) => {
   try {
@@ -284,5 +279,4 @@ router.post("/create-data", async (req, res) => {
   }
 });
 
->>>>>>> feature/admin-dashboard-data
 export default router;
