@@ -22,6 +22,7 @@ interface UniversityStats {
     totalRevenue: number;
     pendingFees: number;
     collectedFees: number
+    collectedRate: number
 }
 
 
@@ -199,7 +200,7 @@ export function AdminDashboard() {
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Students</p>
-                                                    <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{universityStats?.totalStudents.toLocaleString()}</p>
+                                                    <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{universityStats ? universityStats?.totalStudents.toLocaleString() : '_'}</p>
                                                 </div>
                                                 <GraduationCap className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                                             </div>
@@ -211,7 +212,7 @@ export function AdminDashboard() {
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-green-600 dark:text-green-400">Total Faculty</p>
-                                                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{universityStats?.totalFaculty}</p>
+                                                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{universityStats ? universityStats?.totalFaculty : '_'}</p>
                                                 </div>
                                                 <Users className="h-8 w-8 text-green-600 dark:text-green-400" />
                                             </div>
@@ -235,7 +236,7 @@ export function AdminDashboard() {
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-orange-600 dark:text-orange-400">Total Revenue</p>
-                                                    <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">৳{(universityStats ? universityStats?.totalRevenue / 1000000 : '__').toFixed(1)}M</p>
+                                                    <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">৳{(universityStats ? universityStats?.totalRevenue / 1000000 : 0.0).toFixed(2)}M</p>
                                                 </div>
                                                 <DollarSign className="h-8 w-8 text-orange-600 dark:text-orange-400" />
                                             </div>
@@ -256,18 +257,18 @@ export function AdminDashboard() {
                                             <div className="space-y-2">
                                                 <div className="flex justify-between">
                                                     <span className="text-sm text-muted-foreground">Collection Rate</span>
-                                                    <span className="font-medium">{paymentAnalytics.collectionRate}%</span>
+                                                    <span className="font-medium">{universityStats?.collectedRate}%</span>
                                                 </div>
-                                                <Progress value={paymentAnalytics.collectionRate} className="h-2" />
+                                                <Progress value={universityStats?.collectedRate} className="h-2" />
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div>
                                                     <p className="text-sm text-muted-foreground">Collected</p>
-                                                    <p className="font-bold text-green-600">৳{(paymentAnalytics.totalCollected / 1000000).toFixed(1)}M</p>
+                                                    <p className="font-bold text-green-600">৳{(universityStats?.collectedFees / 1000000).toFixed(1)}M</p>
                                                 </div>
                                                 <div>
                                                     <p className="text-sm text-muted-foreground">Pending</p>
-                                                    <p className="font-bold text-red-600">৳{(paymentAnalytics.totalPending / 1000000).toFixed(1)}M</p>
+                                                    <p className="font-bold text-red-600">৳{(universityStats?.pendingFees / 1000000).toFixed(1)}M</p>
                                                 </div>
                                             </div>
                                         </CardContent>

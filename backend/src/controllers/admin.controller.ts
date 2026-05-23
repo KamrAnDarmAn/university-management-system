@@ -96,6 +96,7 @@ export const universtyStats = async (req: Request, res: Response) => {
       totalRevenue,
       pendingFees,
       collectedFees,
+      collectedRate,
     ] = await prisma.$transaction(async (tx) => {
       const totalStudents = await tx.user.count();
       const totalFaculty = await tx.faculty.count();
@@ -124,6 +125,8 @@ export const universtyStats = async (req: Request, res: Response) => {
 
       const totalRevenue = totalCollectedFees + totalPendingFess;
 
+      const collectedRate = (100 * totalCollectedFees) / totalRevenue;
+
       return [
         totalStudents,
         totalFaculty,
@@ -131,6 +134,7 @@ export const universtyStats = async (req: Request, res: Response) => {
         totalRevenue,
         totalPendingFess,
         totalCollectedFees,
+        collectedRate,
       ];
     });
     res.status(200).json({
@@ -143,6 +147,7 @@ export const universtyStats = async (req: Request, res: Response) => {
         totalRevenue,
         pendingFees,
         collectedFees,
+        collectedRate,
       },
     });
   } catch (error) {
@@ -198,13 +203,11 @@ export const departmentStats = async (
     });
     res.json({ success: true, message: "success", departments: null });
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        success: true,
-        message: "Unexpected server error",
-        departments: null,
-        error: error,
-      });
+    res.status(500).json({
+      success: true,
+      message: "Unexpected server error",
+      departments: null,
+      error: error,
+    });
   }
 };
