@@ -25,14 +25,30 @@ interface UniversityStats {
     collectedRate: number
 }
 
+interface DepartmentStats {
+    departments: {
+        name: string;
+        students: number;
+        faculty: number;
+        revenue: number;
+        studentJoindThisYear?: number;
+        graduatesThisYear?: number;
+    }[];
+
+    graduatesThisYear: number;
+    studentsJoinedThisYear: number
+}
+
 
 export function AdminDashboard() {
     const [activeNotifications, setActiveNotifications] = useState(5);
     const [universityStats, setUniversityStats] = useState<UniversityStats | null>(null)
+    const [departmentStats, setDepartmentStats] = useState<DepartmentStats | null>(null)
     const navigate = useNavigate()
     const session = useSession();
     const profile = session.user;
 
+    const departments = departmentStats ? departmentStats.departments : null
     useEffect(() => {
         if (!session.user && profile?.user.role !== 'ADMIN')
             navigate('/')
@@ -40,25 +56,25 @@ export function AdminDashboard() {
 
     useEffect(() => {
         (async () => {
-            const res = await fetch('http://localhost:4000/admin/university-stats')
-            const result = await res.json()
-            if (result.success) {
-                setUniversityStats(result.data)
+            const universityStatsRes = await fetch('http://localhost:4000/admin/university-stats')
+            const universityStatsResult = await universityStatsRes.json()
+            if (universityStatsResult.success) {
+                setUniversityStats(universityStatsResult.data)
             }
+
+            const departmentStatsRes = await fetch('http://localhost:4000/admin/department-stats')
+            const departmentStatsResult = await departmentStatsRes.json()
+            if (departmentStatsResult.success) {
+                setDepartmentStats(departmentStatsResult.data)
+            }
+
+
         })()
     }, [])
 
+    console.log('DEPARTMENT DATA: ', departmentStats)
 
 
-    // Mock admin data
-    // const universityStats = {
-    //     totalStudents: 15243,
-    //     totalFaculty: 842,
-    //     totalDepartments: 52,
-    //     totalRevenue: 45500000,
-    //     pendingFees: 2350000,
-    //     collectedFees: 43150000
-    // };
 
     // Mock admin data
     // const universityStats = {
@@ -70,13 +86,23 @@ export function AdminDashboard() {
     //     collectedFees: 43150000
     // };
 
-    const departmentStats = [
-        { name: "Computer Science & Engineering", students: 2180, faculty: 45, revenue: 8500000 },
-        { name: "Business Administration", students: 1950, faculty: 38, revenue: 7200000 },
-        { name: "Electrical & Electronic Engineering", students: 1420, faculty: 32, revenue: 5800000 },
-        { name: "Law", students: 980, faculty: 28, revenue: 4200000 },
-        { name: "Pharmacy", students: 850, faculty: 25, revenue: 3800000 },
-    ];
+    // Mock admin data
+    // const universityStats = {
+    //     totalStudents: 15243,
+    //     totalFaculty: 842,
+    //     totalDepartments: 52,
+    //     totalRevenue: 45500000,
+    //     pendingFees: 2350000,
+    //     collectedFees: 43150000
+    // };
+
+    // const departmentStats = [
+    //     { name: "Computer Science & Engineering", students: 2180, faculty: 45, revenue: 8500000 },
+    //     { name: "Business Administration", students: 1950, faculty: 38, revenue: 7200000 },
+    //     { name: "Electrical & Electronic Engineering", students: 1420, faculty: 32, revenue: 5800000 },
+    //     { name: "Law", students: 980, faculty: 28, revenue: 4200000 },
+    //     { name: "Pharmacy", students: 850, faculty: 25, revenue: 3800000 },
+    // ];
 
     const recentActivities = [
         { type: "student", description: "New student registration: 145 applications", time: "2 hours ago", status: "success" },
@@ -362,19 +388,19 @@ export function AdminDashboard() {
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-blue-600">15,243</h3>
+                                            <h3 className="text-2xl font-bold text-blue-600">{universityStats && universityStats.totalStudents}</h3>
                                             <p className="text-muted-foreground">Total Students</p>
                                         </CardContent>
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-green-600">1,456</h3>
+                                            <h3 className="text-2xl font-bold text-green-600">{departmentStats ? departmentStats.studentJoindThisYear : '0'}</h3>
                                             <p className="text-muted-foreground">New This Semester</p>
                                         </CardContent>
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-purple-600">245</h3>
+                                            <h3 className="text-2xl font-bold text-purple-600">{departmentStats ? departmentStats.graduatesThisYear : '0'}</h3>
                                             <p className="text-muted-foreground">Graduates This Year</p>
                                         </CardContent>
                                     </Card>
@@ -386,14 +412,14 @@ export function AdminDashboard() {
                                     </CardHeader>
                                     <CardContent>
                                         <div className="space-y-4">
-                                            {departmentStats.map((dept, index) => (
+                                            {departments && departments.map((dept, index) => (
                                                 <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
                                                     <div className="flex-1">
                                                         <h4 className="font-medium">{dept.name}</h4>
                                                         <p className="text-sm text-muted-foreground">{dept.students} students • {dept.faculty} faculty</p>
                                                     </div>
                                                     <div className="text-right">
-                                                        <p className="font-medium">৳{(dept.revenue / 1000000).toFixed(1)}M</p>
+                                                        <p className="font-medium">৳{(dept.revenue / 1000000).toFixed(2)}M</p>
                                                         <p className="text-sm text-muted-foreground">Revenue</p>
                                                     </div>
                                                 </div>
@@ -514,7 +540,7 @@ export function AdminDashboard() {
                                     </CardHeader>
                                     <CardContent>
                                         <div className="space-y-4">
-                                            {departmentStats.map((dept, index) => (
+                                            {departments && departments.map((dept, index) => (
                                                 <Card key={index} className="p-4">
                                                     <div className="flex justify-between items-center">
                                                         <div>
@@ -524,7 +550,7 @@ export function AdminDashboard() {
                                                             </p>
                                                         </div>
                                                         <div className="text-right">
-                                                            <p className="font-bold">৳{(dept.revenue / 1000000).toFixed(1)}M</p>
+                                                            <p className="font-bold">৳{(dept.revenue / 1000000).toFixed(2)}M</p>
                                                             <p className="text-sm text-muted-foreground">Annual Revenue</p>
                                                         </div>
                                                     </div>

@@ -133,14 +133,19 @@ interface DepartmentStats {
   students: number;
   faculty: number;
   revenue: number;
+  studentJoindThisYear?: number;
+  graduatesThisYear?: number;
 }
 
 interface DepartmentResponse {
   success: boolean;
   error?: any | null;
   message: string;
-
-  departments?: DepartmentStats[] | any | null;
+  data: {
+    studentJoindThisYear?: number;
+    graduatesThisYear?: number;
+    departments?: DepartmentStats[] | any | null;
+  } | null;
 }
 export const departmentStats = async (
   req: Request,
@@ -174,6 +179,18 @@ export const departmentStats = async (
       },
     });
 
+    const graduatesThisYear = await prisma.student.count({
+      where: {
+        academicYear: "4th Year",
+      },
+    });
+
+    const studentJoindThisYear = await prisma.student.count({
+      where: {
+        academicYear: "1st Year",
+      },
+    });
+
     const normalizedDepartments = departments.map((dept) => {
       const revenue = dept.students.reduce((a, b) => {
         let r = b.feePayments.reduce((a, b) => a + b.amount, 0);
@@ -190,13 +207,17 @@ export const departmentStats = async (
     res.json({
       success: true,
       message: "success",
-      departments: normalizedDepartments,
+      data: {
+        departments: normalizedDepartments,
+        graduatesThisYear,
+        studentJoindThisYear,
+      },
     });
   } catch (error) {
     res.status(500).json({
       success: true,
       message: "Unexpected server error",
-      departments: null,
+      data: null,
       error: error,
     });
   }
