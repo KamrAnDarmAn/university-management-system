@@ -10,35 +10,6 @@ interface UniversityStats {
   collectedFees: number;
 }
 
-interface DepartmentStats {
-  name: string;
-  students: number;
-  faculty: number;
-  revenue: number;
-}
-// const departmentStats = [
-//   {
-//     name: "Computer Science & Engineering",
-//     students: 2180,
-//     faculty: 45,
-//     revenue: 8500000,
-//   },
-//   {
-//     name: "Business Administration",
-//     students: 1950,
-//     faculty: 38,
-//     revenue: 7200000,
-//   },
-//   {
-//     name: "Electrical & Electronic Engineering",
-//     students: 1420,
-//     faculty: 32,
-//     revenue: 5800000,
-//   },
-//   { name: "Law", students: 980, faculty: 28, revenue: 4200000 },
-//   { name: "Pharmacy", students: 850, faculty: 25, revenue: 3800000 },
-// ];
-
 // const recentActivities = [
 //   {
 //     type: "student",
@@ -157,51 +128,70 @@ export const universtyStats = async (req: Request, res: Response) => {
   }
 };
 
+interface DepartmentStats {
+  name: string;
+  students: number;
+  faculty: number;
+  revenue: number;
+}
+
 interface DepartmentResponse {
   success: boolean;
   error?: any | null;
   message: string;
-  departments?: DepartmentStats[] | null;
+
+  departments?: DepartmentStats[] | any | null;
 }
 export const departmentStats = async (
   req: Request,
   res: Response<DepartmentResponse>,
 ) => {
+  //   {
+  //     name: "Computer Science & Engineering",
+  //     students: 2180,
+  //     faculty: 45,
+  //     revenue: 8500000,
+  //   }[],
   try {
-    //     {
-    //     name: "Computer Science & Engineering",
-    //     students: 2180,
-    //     faculty: 45,
-    //     revenue: 8500000,
-    //   }[],
-
-    const departments = await prisma.$transaction(async (tx) => {
-      const departments = await tx.department.findMany({
-        include: {
-          students: {
-            select: {
-              feePayments: {
-                select: {
-                  amount: true,
-                },
+    const departments = await prisma.department.findMany({
+      include: {
+        students: {
+          select: {
+            feePayments: {
+              select: {
+                amount: true,
               },
             },
           },
+        },
 
-          _count: {
-            select: {
-              faculty: true,
-              students: true,
-            },
+        _count: {
+          select: {
+            faculty: true,
+            students: true,
           },
         },
-      });
-
-      const normalizedDepartments = departments.map((dept) => {
-        // const totalRevenue = dept.students.reduce(addEventListener);
-      });
+      },
     });
-    res.json({ success: true, message: "success", departments: null });
+
+    const normalizedDepartments = departments.map((dept) => {
+      const revenue = dept.students.reduce((a, b) => {
+        let r = b.feePayments.reduce((a, b) => a + b.amount, 0);
+        return a + r;
+      }, 0);
+      return {
+        name: dept.name,
+        faculty: dept._count.faculty,
+        students: dept._count.students,
+        revenue,
+      };
+    });
+
+    res.json({
+      success: true,
+      message: "success",
+      departments: normalizedDepartments,
+    });
   } catch (error) {
     res.status(500).json({
       success: true,

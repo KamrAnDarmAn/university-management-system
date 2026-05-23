@@ -7,7 +7,7 @@ import { Progress } from './ui/progress';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import {
     LogOut, Moon, Sun, Users, GraduationCap, DollarSign,
-    Bell, BarChart, TrendingUp, AlertTriangle, CheckCircle,
+    Bell, BarChart, TrendingUp, CheckCircle,
     School, FileText, Settings, Database, Shield
 } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
@@ -15,6 +15,7 @@ import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
 
 
+<<<<<<< HEAD
 interface UniversityStats {
     totalStudents: number;
     totalFaculty: number;
@@ -29,6 +30,15 @@ interface UniversityStats {
 export function AdminDashboard() {
     const [activeNotifications, setActiveNotifications] = useState(5);
     const [universityStats, setUniversityStats] = useState<UniversityStats | null>(null)
+=======
+async function fetchUniversityStats() {
+    const res = await fetch('http://localhost:4000/admin/university-stats')
+    return res;
+}
+
+export function AdminDashboard() {
+    const [activeNotifications, setActiveNotifications] = useState(5);
+>>>>>>> feature/admin-dashboard-data
     const navigate = useNavigate()
     const session = useSession();
     const profile = session.user;
@@ -38,6 +48,7 @@ export function AdminDashboard() {
             navigate('/')
     }, [])
 
+<<<<<<< HEAD
     useEffect(() => {
         (async () => {
             const res = await fetch('http://localhost:4000/admin/university-stats')
@@ -60,6 +71,20 @@ export function AdminDashboard() {
     //     pendingFees: 2350000,
     //     collectedFees: 43150000
     // };
+=======
+    const data = use(fetchUniversityStats())
+    console.log('UNIVERSITY STATS: ', data)
+
+    // Mock admin data
+    const universityStats = {
+        totalStudents: 15243,
+        totalFaculty: 842,
+        totalDepartments: 52,
+        totalRevenue: 45500000,
+        pendingFees: 2350000,
+        collectedFees: 43150000
+    };
+>>>>>>> feature/admin-dashboard-data
 
     const departmentStats = [
         { name: "Computer Science & Engineering", students: 2180, faculty: 45, revenue: 8500000 },
@@ -91,6 +116,7 @@ export function AdminDashboard() {
         backupStatus: "Current",
         lastBackup: "2 hours ago"
     };
+
 
     return (
         <div className="min-h-screen bg-background">
