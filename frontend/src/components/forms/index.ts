@@ -1,0 +1,11 @@
+export { AddStudentForm } from "./add-student-form";
+export { AddFacultyForm } from "./add-faculty-form";
+export { AddCourseForm } from "./add-course-form";
+export { CreateAssignmentForm } from "./create-assignment-form";
+export { AddResearchProjectForm } from "./add-research-project-form";
+export { MarkAttendanceForm } from "./mark-attendance-form";
+export { PostNoticeForm } from "./post-notice-form";
+export { UpdateProfileForm } from "./update-profile-form";
+export { PayFeeForm } from "./pay-fee-form";
+export { RequestCertificateForm } from "./request-certificate-form";
+export { PerformanceReviewForm } from "./performance-review-form";

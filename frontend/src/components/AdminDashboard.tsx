@@ -13,6 +13,7 @@ import {
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
+import { AddStudentForm, AddFacultyForm, PerformanceReviewForm } from './forms';
 
 
 interface UniversityStats {
@@ -381,7 +382,7 @@ export function AdminDashboard() {
                                     <h2 className="text-2xl font-bold">Student Management</h2>
                                     <div className="flex gap-2">
                                         <Button variant="outline">Export Data</Button>
-                                        <Button className="bg-linear-to-r from-blue-600 to-green-600">Add Student</Button>
+                                        <AddStudentForm />
                                     </div>
                                 </div>
 
@@ -434,8 +435,8 @@ export function AdminDashboard() {
                                 <div className="flex justify-between items-center">
                                     <h2 className="text-2xl font-bold">Faculty Management</h2>
                                     <div className="flex gap-2">
-                                        <Button variant="outline">Performance Review</Button>
-                                        <Button className="bg-linear-to-r from-purple-600 to-pink-600">Add Faculty</Button>
+                                        <PerformanceReviewForm />
+                                        <AddFacultyForm />
                                     </div>
                                 </div>
 

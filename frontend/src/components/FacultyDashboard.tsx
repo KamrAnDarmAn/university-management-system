@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -6,17 +6,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import {
     LogOut, Moon, Sun, Users, BookOpen, Calendar,
-    Bell, FileText, BarChart, Clock, UserCheck, PlusCircle
+    Bell, FileText, BarChart, Clock
 } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
-
-interface FacultyDashboardProps {
-    onLogout: () => void;
-    isDarkMode: boolean;
-    onThemeToggle: () => void;
-}
+import { useSession } from '../store/useSession';
+import {
+    AddCourseForm,
+    AddResearchProjectForm,
+    CreateAssignmentForm,
+    MarkAttendanceForm,
+    PostNoticeForm,
+} from './forms';
 
 export function FacultyDashboard() {
+    const session = useSession();
+    const facultyProfileId = (session.user as { id?: string } | null)?.id;
     const [activeNotifications, setActiveNotifications] = useState(2);
 
     // Mock faculty data
@@ -136,18 +140,9 @@ export function FacultyDashboard() {
                                 <CardTitle className="text-lg">Quick Actions</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-2">
-                                <Button variant="outline" className="w-full justify-start">
-                                    <PlusCircle className="h-4 w-4 mr-2" />
-                                    Create Assignment
-                                </Button>
-                                <Button variant="outline" className="w-full justify-start">
-                                    <UserCheck className="h-4 w-4 mr-2" />
-                                    Mark Attendance
-                                </Button>
-                                <Button variant="outline" className="w-full justify-start">
-                                    <FileText className="h-4 w-4 mr-2" />
-                                    Post Notice
-                                </Button>
+                                <CreateAssignmentForm defaultFacultyId={facultyProfileId} />
+                                <MarkAttendanceForm />
+                                <PostNoticeForm defaultPostedById={facultyProfileId} />
                                 <Button variant="outline" className="w-full justify-start">
                                     <BarChart className="h-4 w-4 mr-2" />
                                     View Analytics
@@ -290,10 +285,7 @@ export function FacultyDashboard() {
                             <TabsContent value="courses" className="space-y-6">
                                 <div className="flex justify-between items-center">
                                     <h2 className="text-2xl font-bold">My Courses</h2>
-                                    <Button className="bg-gradient-to-r from-purple-600 to-pink-600">
-                                        <PlusCircle className="h-4 w-4 mr-2" />
-                                        Add New Course
-                                    </Button>
+                                    <AddCourseForm defaultFacultyId={facultyProfileId} />
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -337,7 +329,7 @@ export function FacultyDashboard() {
                                         <div className="space-y-4">
                                             <div className="flex gap-4">
                                                 <Button variant="outline">View All Students</Button>
-                                                <Button variant="outline">Mark Attendance</Button>
+                                                <MarkAttendanceForm trigger={<Button variant="outline">Mark Attendance</Button>} />
                                                 <Button variant="outline">Send Notifications</Button>
                                             </div>
                                             <div className="border rounded-lg p-4">
@@ -397,9 +389,7 @@ export function FacultyDashboard() {
                                             </Card>
                                         </div>
                                         <div className="pt-4">
-                                            <Button className="w-full md:w-auto bg-gradient-to-r from-purple-600 to-pink-600">
-                                                Add New Research Project
-                                            </Button>
+                                            <AddResearchProjectForm defaultFacultyId={facultyProfileId} />
                                         </div>
                                     </CardContent>
                                 </Card>

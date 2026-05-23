@@ -12,14 +12,20 @@ import {
 } from 'lucide-react';
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import studentAvatar from '../assets/651002f6876413a3b201123bf1660ae20713e019.png';
+import { useSession } from '../store/useSession';
+import { PayFeeForm, RequestCertificateForm, UpdateProfileForm } from './forms';
 
-interface StudentDashboardProps {
-    onLogout: () => void;
-    isDarkMode: boolean;
-    onThemeToggle: () => void;
-}
-
-export function StudentDashboard({ onLogout, isDarkMode, onThemeToggle }: StudentDashboardProps) {
+export function StudentDashboard() {
+    const session = useSession();
+    const studentProfile = session.user as {
+        id?: string;
+        fullName?: string;
+        user?: { email?: string };
+    } | null;
+    const studentDbId = studentProfile?.id ?? '';
+    const onLogout = () => session.logout();
+    const isDarkMode = false;
+    const onThemeToggle = () => {};
     const [activeNotifications, setActiveNotifications] = useState(3);
 
     // Mock student data
@@ -138,10 +144,7 @@ export function StudentDashboard({ onLogout, isDarkMode, onThemeToggle }: Studen
                                     <Download className="h-4 w-4 mr-2" />
                                     Download Admit Card
                                 </Button>
-                                <Button variant="outline" className="w-full justify-start">
-                                    <FileText className="h-4 w-4 mr-2" />
-                                    Request Certificate
-                                </Button>
+                                <RequestCertificateForm studentId={studentDbId || 'demo-student'} />
                                 <Button variant="outline" className="w-full justify-start">
                                     <Calendar className="h-4 w-4 mr-2" />
                                     View Schedule
@@ -299,9 +302,10 @@ export function StudentDashboard({ onLogout, isDarkMode, onThemeToggle }: Studen
                                                             {fee.status === 'paid' ? 'Paid' : 'Pending'}
                                                         </Badge>
                                                         {fee.status === 'pending' && (
-                                                            <Button size="sm" className="bg-gradient-to-r from-green-600 to-blue-600">
-                                                                Pay Now
-                                                            </Button>
+                                                            <PayFeeForm
+                                                                studentId={studentDbId || 'demo-student'}
+                                                                defaultSemester={studentData.semester}
+                                                            />
                                                         )}
                                                     </div>
                                                 </div>
@@ -420,7 +424,14 @@ export function StudentDashboard({ onLogout, isDarkMode, onThemeToggle }: Studen
                                             </div>
                                         </div>
                                         <div className="pt-4 border-t">
-                                            <Button className="w-full md:w-auto">Update Profile Information</Button>
+                                            <UpdateProfileForm
+                                                studentId={studentDbId || 'demo-student'}
+                                                defaultValues={{
+                                                    fullName: studentData.name,
+                                                    phone: '',
+                                                    address: '',
+                                                }}
+                                            />
                                         </div>
                                     </CardContent>
                                 </Card>
