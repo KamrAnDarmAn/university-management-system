@@ -22,16 +22,14 @@ export function LoginPage() {
     });
     const navigate = useNavigate()
     const handleLogin = async (role: 'STUDENT' | 'FACULTY' | 'ADMIN') => {
-        const res = await session.login({ ...credentials, role })
-        console.log('RESULT: ', res)
+        await session.login({ ...credentials, role })
     };
 
     useEffect(() => {
-
         if (session.user) {
             navigate('/')
         }
-    }, [])
+    }, [session.user])
     const demoCredentials = {
         student: { id: 'ST2024001', password: 'student123' },
         faculty: { id: 'FC2024001', password: 'faculty123' },

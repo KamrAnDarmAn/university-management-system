@@ -99,6 +99,7 @@ import { AdminDashboard } from "./components/AdminDashboard";
 import { FacultyDashboard } from "./components/FacultyDashboard";
 import { StudentDashboard } from "./components/StudentDashboard";
 import { useEffect } from "react";
+import { ThemeProvider } from "@/components/theme-provider"
 
 const App = () => {
   const navigate = useNavigate()
@@ -110,7 +111,7 @@ const App = () => {
         case 'STUDENT':
           navigate('/student/dashboard')
           break;
-        case 'Faculty':
+        case 'FACULTY':
           navigate('/faculty/dashboard')
           break;
         case 'ADMIN':
@@ -120,6 +121,8 @@ const App = () => {
     }
   }, [])
   return (
+    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+
     <Routes>
       <Route index element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
@@ -129,6 +132,7 @@ const App = () => {
       <Route path="/student/dashboard" element={<StudentDashboard />} />
 
     </Routes>
+    </ThemeProvider>
   )
 }
 

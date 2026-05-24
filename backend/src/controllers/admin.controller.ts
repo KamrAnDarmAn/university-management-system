@@ -69,34 +69,27 @@ export const universtyStats = async (req: Request, res: Response) => {
       collectedFees,
       collectedRate,
     ] = await prisma.$transaction(async (tx) => {
-      const totalStudents = await tx.user.count();
+      const totalStudents = await tx.student.count();
       const totalFaculty = await tx.faculty.count();
       const totalDepartments = await tx.department.count();
 
       const paidFees = await tx.feePayment.findMany({
-        where: {
-          status: "PAID",
-        },
-        select: {
-          amount: true,
-        },
+        where: { status: "PAID" },
+        select: { amount: true },
       });
 
-      const pendingFees = await tx.feePayment.findMany({
-        where: {
-          status: "PAID",
-        },
-        select: {
-          amount: true,
-        },
+      const pendingFeeRecords = await tx.feePayment.findMany({
+        where: { status: { in: ["PENDING", "OVERDUE"] } },
+        select: { amount: true },
       });
 
       const totalCollectedFees = paidFees.reduce((a, b) => a + b.amount, 0);
-      const totalPendingFess = pendingFees.reduce((a, b) => a + b.amount, 0);
+      const totalPendingFess = pendingFeeRecords.reduce((a, b) => a + b.amount, 0);
 
       const totalRevenue = totalCollectedFees + totalPendingFess;
 
-      const collectedRate = (100 * totalCollectedFees) / totalRevenue;
+      const collectedRate =
+        totalRevenue > 0 ? (100 * totalCollectedFees) / totalRevenue : 0;
 
       return [
         totalStudents,
@@ -215,10 +208,146 @@ export const departmentStats = async (
     });
   } catch (error) {
     res.status(500).json({
-      success: true,
+      success: false,
       message: "Unexpected server error",
       data: null,
       error: error,
     });
   }
 };
+
+export const getFacultyBreakdown = async (_req: Request, res: Response) => {
+  try {
+    const faculty = await prisma.faculty.findMany({
+      select: { jobTitle: true },
+    });
+
+    const counts = {
+      total: faculty.length,
+      professors: 0,
+      associate: 0,
+      assistant: 0,
+      other: 0,
+    };
+
+    for (const f of faculty) {
+      const title = f.jobTitle.toLowerCase();
+      if (title.includes("professor") && !title.includes("associate") && !title.includes("assistant")) {
+        counts.professors++;
+      } else if (title.includes("associate")) {
+        counts.associate++;
+      } else if (title.includes("assistant")) {
+        counts.assistant++;
+      } else {
+        counts.other++;
+      }
+    }
+
+    res.json({ success: true, data: counts });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Failed to load faculty breakdown", error });
+  }
+};
+
+export const getFinanceBreakdown = async (_req: Request, res: Response) => {
+  try {
+    const payments = await prisma.feePayment.findMany({
+      where: { status: "PAID" },
+      select: { amount: true, type: true },
+    });
+
+    const byType: Record<string, number> = {};
+    let total = 0;
+    for (const p of payments) {
+      byType[p.type] = (byType[p.type] ?? 0) + p.amount;
+      total += p.amount;
+    }
+
+    const breakdown = Object.entries(byType).map(([type, amount]) => ({
+      type: formatFeeLabel(type),
+      amount,
+      percent: total > 0 ? Math.round((amount / total) * 100) : 0,
+    }));
+
+    res.json({
+      success: true,
+      data: { total, breakdown },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Failed to load finance data", error });
+  }
+};
+
+export const getRecentActivities = async (_req: Request, res: Response) => {
+  try {
+    const logs = await prisma.systemLog.findMany({
+      orderBy: { timestamp: "desc" },
+      take: 10,
+    });
+
+    const activities = logs.map((log) => ({
+      type: log.status.toLowerCase(),
+      description: log.action,
+      time: formatTimeAgo(log.timestamp),
+      status:
+        log.status === "SUCCESS"
+          ? "success"
+          : log.status === "WARNING"
+            ? "warning"
+            : log.status === "ERROR"
+              ? "error"
+              : "info",
+    }));
+
+    res.json({ success: true, data: activities });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Failed to load activities", error });
+  }
+};
+
+export const listStudents = async (_req: Request, res: Response) => {
+  try {
+    const students = await prisma.student.findMany({
+      orderBy: { fullName: "asc" },
+      include: {
+        department: { select: { name: true } },
+        user: { select: { email: true, isActive: true } },
+      },
+    });
+    res.json({ success: true, data: students });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Failed to list students", error });
+  }
+};
+
+export const listFaculty = async (_req: Request, res: Response) => {
+  try {
+    const faculty = await prisma.faculty.findMany({
+      orderBy: { fullName: "asc" },
+      include: {
+        department: { select: { name: true } },
+        user: { select: { email: true, isActive: true } },
+        _count: { select: { courses: true } },
+      },
+    });
+    res.json({ success: true, data: faculty });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Failed to list faculty", error });
+  }
+};
+
+function formatFeeLabel(type: string): string {
+  return type
+    .split("_")
+    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function formatTimeAgo(date: Date): string {
+  const diff = Date.now() - date.getTime();
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  if (hours < 1) return "Just now";
+  if (hours < 24) return `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} day${days > 1 ? "s" : ""} ago`;
+}

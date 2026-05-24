@@ -287,8 +287,10 @@ function AddStudentFormBody({ onSuccess }: { onSuccess?: () => void }) {
 
 export function AddStudentForm({
   trigger,
+  onSubmitted,
 }: {
   trigger?: React.ReactNode;
+  onSubmitted?: () => void;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -306,7 +308,7 @@ export function AddStudentForm({
       title="Add new student"
       description="Register a student with account, profile, and optional enrollment and fee records."
     >
-      <AddStudentFormBody onSuccess={() => setOpen(false)} />
+      <AddStudentFormBody onSuccess={() => { setOpen(false); onSubmitted?.(); }} />
     </FormDialog>
   );
 }

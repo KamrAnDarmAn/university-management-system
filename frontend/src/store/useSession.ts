@@ -57,11 +57,14 @@ export const useSession = create<Session>()(
           console.log("USER|TOKEN", user, token);
 
           set({ user, token, isLoading: false });
+          return { success: true };
         } catch (err: any) {
           set({
             error: err.response?.data?.message || "Login failed",
             isLoading: false,
           });
+
+          return { success: false };
         }
       },
 

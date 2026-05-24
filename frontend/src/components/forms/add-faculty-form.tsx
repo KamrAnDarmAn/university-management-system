@@ -152,7 +152,13 @@ function AddFacultyFormBody({ onSuccess }: { onSuccess?: () => void }) {
   );
 }
 
-export function AddFacultyForm({ trigger }: { trigger?: React.ReactNode }) {
+export function AddFacultyForm({
+  trigger,
+  onSubmitted,
+}: {
+  trigger?: React.ReactNode;
+  onSubmitted?: () => void;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -169,7 +175,7 @@ export function AddFacultyForm({ trigger }: { trigger?: React.ReactNode }) {
       title="Add new faculty member"
       description="Register faculty with linked user account and department assignment."
     >
-      <AddFacultyFormBody onSuccess={() => setOpen(false)} />
+      <AddFacultyFormBody onSuccess={() => { setOpen(false); onSubmitted?.(); }} />
     </FormDialog>
   );
 }

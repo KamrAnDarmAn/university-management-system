@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Progress } from './ui/progress';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import {
-    LogOut, Moon, Sun, Users, GraduationCap, DollarSign,
+    LogOut, Users, GraduationCap, DollarSign,
     Bell, BarChart, TrendingUp, CheckCircle,
     School, FileText, Settings, Database, Shield
 } from 'lucide-react';
@@ -14,146 +14,76 @@ import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
 import { AddStudentForm, AddFacultyForm, PerformanceReviewForm } from './forms';
+import { useAdminDashboard } from '../hooks/use-admin-dashboard';
+import { DashboardError, DashboardLoading } from './dashboard-loading';
 
-
-interface UniversityStats {
-    totalStudents: number;
-    totalFaculty: number;
-    totalDepartments: number;
-    totalRevenue: number;
-    pendingFees: number;
-    collectedFees: number
-    collectedRate: number
-}
-
-interface DepartmentStats {
-    departments: {
-        name: string;
-        students: number;
-        faculty: number;
-        revenue: number;
-        studentJoindThisYear?: number;
-        graduatesThisYear?: number;
-    }[];
-
-    graduatesThisYear: number;
-    studentsJoinedThisYear: number
-}
-
+const systemHealth = {
+    serverUptime: 99.8,
+    databaseHealth: 98.5,
+    backupStatus: "Current",
+    lastBackup: "2 hours ago"
+};
 
 export function AdminDashboard() {
-    const [activeNotifications, setActiveNotifications] = useState(5);
-    const [universityStats, setUniversityStats] = useState<UniversityStats | null>(null)
-    const [departmentStats, setDepartmentStats] = useState<DepartmentStats | null>(null)
-    const navigate = useNavigate()
+    const navigate = useNavigate();
     const session = useSession();
     const profile = session.user;
+    const {
+        loading,
+        error,
+        universityStats,
+        departmentStats,
+        facultyBreakdown,
+        financeBreakdown,
+        recentActivities,
+        students,
+        faculty,
+        refresh,
+    } = useAdminDashboard();
 
-    const departments = departmentStats ? departmentStats.departments : null
+    const departments = departmentStats?.departments ?? [];
+
     useEffect(() => {
-        if (!session.user && profile?.user.role !== 'ADMIN')
-            navigate('/')
-    }, [])
+        if (!session.user) navigate('/');
+    }, [session.user, navigate]);
 
-    useEffect(() => {
-        (async () => {
-            const universityStatsRes = await fetch('http://localhost:4000/admin/university-stats')
-            const universityStatsResult = await universityStatsRes.json()
-            if (universityStatsResult.success) {
-                setUniversityStats(universityStatsResult.data)
-            }
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-background">
+                <DashboardLoading label="Loading admin portal..." />
+            </div>
+        );
+    }
 
-            const departmentStatsRes = await fetch('http://localhost:4000/admin/department-stats')
-            const departmentStatsResult = await departmentStatsRes.json()
-            if (departmentStatsResult.success) {
-                setDepartmentStats(departmentStatsResult.data)
-            }
+    if (error) {
+        return (
+            <div className="min-h-screen bg-background">
+                <DashboardError message={error} onRetry={refresh} />
+            </div>
+        );
+    }
 
-
-        })()
-    }, [])
-
-    console.log('DEPARTMENT DATA: ', departmentStats)
-
-
-
-    // Mock admin data
-    // const universityStats = {
-    //     totalStudents: 15243,
-    //     totalFaculty: 842,
-    //     totalDepartments: 52,
-    //     totalRevenue: 45500000,
-    //     pendingFees: 2350000,
-    //     collectedFees: 43150000
-    // };
-
-    // Mock admin data
-    // const universityStats = {
-    //     totalStudents: 15243,
-    //     totalFaculty: 842,
-    //     totalDepartments: 52,
-    //     totalRevenue: 45500000,
-    //     pendingFees: 2350000,
-    //     collectedFees: 43150000
-    // };
-
-    // const departmentStats = [
-    //     { name: "Computer Science & Engineering", students: 2180, faculty: 45, revenue: 8500000 },
-    //     { name: "Business Administration", students: 1950, faculty: 38, revenue: 7200000 },
-    //     { name: "Electrical & Electronic Engineering", students: 1420, faculty: 32, revenue: 5800000 },
-    //     { name: "Law", students: 980, faculty: 28, revenue: 4200000 },
-    //     { name: "Pharmacy", students: 850, faculty: 25, revenue: 3800000 },
-    // ];
-
-    const recentActivities = [
-        { type: "student", description: "New student registration: 145 applications", time: "2 hours ago", status: "success" },
-        { type: "payment", description: "Fee collection: ৳2,850,000 received", time: "4 hours ago", status: "success" },
-        { type: "faculty", description: "Faculty performance review completed", time: "6 hours ago", status: "info" },
-        { type: "system", description: "System backup completed successfully", time: "8 hours ago", status: "success" },
-        { type: "alert", description: "Server maintenance scheduled", time: "1 day ago", status: "warning" },
-    ];
-
-    const paymentAnalytics = {
-        totalCollected: 43150000,
-        totalPending: 2350000,
-        thisMonth: 8500000,
-        lastMonth: 7200000,
-        collectionRate: 94.8
-    };
-
-    const systemHealth = {
-        serverUptime: 99.8,
-        databaseHealth: 98.5,
-        backupStatus: "Current",
-        lastBackup: "2 hours ago"
-    };
-
+    const collectedRate = universityStats?.collectedRate ?? 0;
 
     return (
         <div className="min-h-screen bg-background">
-            {/* Header */}
             <header className="bg-background/80 backdrop-blur-md border-b sticky top-0 z-50">
                 <div className="container mx-auto px-4 py-4 flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                         <img src={universityLogo} alt="University" className="h-10 w-auto" />
                         <div>
                             <h1 className="font-bold">Admin Portal</h1>
-                            <p className="text-sm text-muted-foreground">Welcome back, Mr. {profile?.fullName}</p>
+                            <p className="text-sm text-muted-foreground">Welcome back, {profile?.fullName}</p>
                         </div>
                     </div>
                     <div className="flex items-center space-x-4">
                         <Button variant="ghost" size="icon" className="relative">
                             <Bell className="h-5 w-5" />
-                            {activeNotifications > 0 && (
-                                <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500">
-                                    {activeNotifications}
-                                </Badge>
-                            )}
                         </Button>
-                        {/* <Button variant="ghost" size="icon" onClick={onThemeToggle}>
-                            {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                        </Button> */}
-                        <Button variant="ghost" onClick={session.logout} className="flex items-center gap-2">
+                        <Button variant="ghost" onClick={() => {
+                            session.logout();
+                            navigate('/');
+                        }} className="flex items-center gap-2">
                             <LogOut className="h-4 w-4" />
                             Logout
                         </Button>
@@ -163,13 +93,12 @@ export function AdminDashboard() {
 
             <div className="container mx-auto px-4 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    {/* Admin Profile Sidebar */}
                     <div className="lg:col-span-1">
                         <Card className="mb-6">
                             <CardHeader className="text-center">
                                 <Avatar className="h-24 w-24 mx-auto mb-4">
                                     <AvatarFallback className="text-lg bg-linear-to-br from-red-500 to-orange-500 text-white">
-                                        {profile?.fullName.split(' ').map(n => n[0]).join('')}
+                                        {profile?.fullName?.split(' ').map(n => n[0]).join('') ?? 'A'}
                                     </AvatarFallback>
                                 </Avatar>
                                 <CardTitle className="text-lg">{profile?.fullName}</CardTitle>
@@ -190,33 +119,31 @@ export function AdminDashboard() {
                             </CardContent>
                         </Card>
 
-                        {/* Quick Admin Actions */}
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-lg">Quick Actions</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-2">
-                                <Button variant="outline" className="w-full justify-start">
-                                    <Users className="h-4 w-4 mr-2" />
-                                    Manage Users
-                                </Button>
-                                <Button variant="outline" className="w-full justify-start">
-                                    <FileText className="h-4 w-4 mr-2" />
-                                    Generate Reports
-                                </Button>
-                                <Button variant="outline" className="w-full justify-start">
-                                    <Settings className="h-4 w-4 mr-2" />
-                                    System Settings
-                                </Button>
-                                <Button variant="outline" className="w-full justify-start">
-                                    <Shield className="h-4 w-4 mr-2" />
-                                    Security Audit
+                                <AddStudentForm onSubmitted={refresh} trigger={
+                                    <Button variant="outline" className="w-full justify-start">
+                                        <Users className="h-4 w-4 mr-2" />
+                                        Add Student
+                                    </Button>
+                                } />
+                                <AddFacultyForm onSubmitted={refresh} trigger={
+                                    <Button variant="outline" className="w-full justify-start">
+                                        <Users className="h-4 w-4 mr-2" />
+                                        Add Faculty
+                                    </Button>
+                                } />
+                                <Button variant="outline" className="w-full justify-start" onClick={refresh}>
+                                    <BarChart className="h-4 w-4 mr-2" />
+                                    Refresh Dashboard
                                 </Button>
                             </CardContent>
                         </Card>
                     </div>
 
-                    {/* Main Content */}
                     <div className="lg:col-span-3">
                         <Tabs defaultValue="overview" className="w-full flex flex-col">
                             <TabsList className="grid w-full grid-cols-6 mb-6">
@@ -228,52 +155,55 @@ export function AdminDashboard() {
                                 <TabsTrigger value="system">System</TabsTrigger>
                             </TabsList>
 
-                            {/* Overview Tab */}
                             <TabsContent value="overview" className="space-y-6">
-                                {/* Key Metrics */}
                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     <Card className="bg-linear-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Students</p>
-                                                    <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{universityStats ? universityStats?.totalStudents.toLocaleString() : '_'}</p>
+                                                    <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                                                        {universityStats?.totalStudents.toLocaleString() ?? '—'}
+                                                    </p>
                                                 </div>
                                                 <GraduationCap className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                                             </div>
                                         </CardContent>
                                     </Card>
-
                                     <Card className="bg-linear-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 border-green-200 dark:border-green-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-green-600 dark:text-green-400">Total Faculty</p>
-                                                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">{universityStats ? universityStats?.totalFaculty : '_'}</p>
+                                                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">
+                                                        {universityStats?.totalFaculty ?? '—'}
+                                                    </p>
                                                 </div>
                                                 <Users className="h-8 w-8 text-green-600 dark:text-green-400" />
                                             </div>
                                         </CardContent>
                                     </Card>
-
                                     <Card className="bg-linear-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 border-purple-200 dark:border-purple-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Departments</p>
-                                                    <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">{universityStats?.totalDepartments}</p>
+                                                    <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">
+                                                        {universityStats?.totalDepartments ?? '—'}
+                                                    </p>
                                                 </div>
                                                 <School className="h-8 w-8 text-purple-600 dark:text-purple-400" />
                                             </div>
                                         </CardContent>
                                     </Card>
-
                                     <Card className="bg-linear-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
                                         <CardContent className="p-6">
                                             <div className="flex items-center justify-between">
                                                 <div>
                                                     <p className="text-sm font-medium text-orange-600 dark:text-orange-400">Total Revenue</p>
-                                                    <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">৳{(universityStats ? universityStats?.totalRevenue / 1000000 : 0.0).toFixed(2)}M</p>
+                                                    <p className="text-2xl font-bold text-orange-700 dark:text-orange-300">
+                                                        ৳{((universityStats?.totalRevenue ?? 0) / 1_000_000).toFixed(2)}M
+                                                    </p>
                                                 </div>
                                                 <DollarSign className="h-8 w-8 text-orange-600 dark:text-orange-400" />
                                             </div>
@@ -281,7 +211,6 @@ export function AdminDashboard() {
                                     </Card>
                                 </div>
 
-                                {/* Revenue & Collection Analytics */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <Card>
                                         <CardHeader>
@@ -294,18 +223,22 @@ export function AdminDashboard() {
                                             <div className="space-y-2">
                                                 <div className="flex justify-between">
                                                     <span className="text-sm text-muted-foreground">Collection Rate</span>
-                                                    <span className="font-medium">{universityStats?.collectedRate}%</span>
+                                                    <span className="font-medium">{collectedRate.toFixed(1)}%</span>
                                                 </div>
-                                                <Progress value={universityStats?.collectedRate} className="h-2" />
+                                                <Progress value={collectedRate} className="h-2" />
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div>
                                                     <p className="text-sm text-muted-foreground">Collected</p>
-                                                    <p className="font-bold text-green-600">৳{(universityStats?.collectedFees / 1000000).toFixed(1)}M</p>
+                                                    <p className="font-bold text-green-600">
+                                                        ৳{((universityStats?.collectedFees ?? 0) / 1_000_000).toFixed(1)}M
+                                                    </p>
                                                 </div>
                                                 <div>
                                                     <p className="text-sm text-muted-foreground">Pending</p>
-                                                    <p className="font-bold text-red-600">৳{(universityStats?.pendingFees / 1000000).toFixed(1)}M</p>
+                                                    <p className="font-bold text-red-600">
+                                                        ৳{((universityStats?.pendingFees ?? 0) / 1_000_000).toFixed(1)}M
+                                                    </p>
                                                 </div>
                                             </div>
                                         </CardContent>
@@ -345,83 +278,89 @@ export function AdminDashboard() {
                                     </Card>
                                 </div>
 
-                                {/* Recent Activities */}
                                 <Card>
                                     <CardHeader>
                                         <CardTitle>Recent System Activities</CardTitle>
                                     </CardHeader>
                                     <CardContent>
                                         <div className="space-y-3">
-                                            {recentActivities.map((activity, index) => (
-                                                <div key={index} className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent">
-                                                    <div className={`w-2 h-2 rounded-full mt-2 ${activity.status === 'success' ? 'bg-green-500' :
-                                                        activity.status === 'warning' ? 'bg-yellow-500' :
+                                            {recentActivities.length === 0 ? (
+                                                <p className="text-sm text-muted-foreground text-center py-4">No recent activities</p>
+                                            ) : (
+                                                recentActivities.map((activity, index) => (
+                                                    <div key={index} className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent">
+                                                        <div className={`w-2 h-2 rounded-full mt-2 ${
+                                                            activity.status === 'success' ? 'bg-green-500' :
+                                                            activity.status === 'warning' ? 'bg-yellow-500' :
                                                             activity.status === 'info' ? 'bg-blue-500' : 'bg-red-500'
                                                         }`} />
-                                                    <div className="flex-1">
-                                                        <h4 className="font-medium">{activity.description}</h4>
-                                                        <p className="text-sm text-muted-foreground">{activity.time}</p>
-                                                    </div>
-                                                    <Badge className={
-                                                        activity.status === 'success' ? 'bg-green-500' :
+                                                        <div className="flex-1">
+                                                            <h4 className="font-medium">{activity.description}</h4>
+                                                            <p className="text-sm text-muted-foreground">{activity.time}</p>
+                                                        </div>
+                                                        <Badge className={
+                                                            activity.status === 'success' ? 'bg-green-500' :
                                                             activity.status === 'warning' ? 'bg-yellow-500' :
-                                                                activity.status === 'info' ? 'bg-blue-500' : 'bg-red-500'
-                                                    }>
-                                                        {activity.status}
-                                                    </Badge>
-                                                </div>
-                                            ))}
+                                                            activity.status === 'info' ? 'bg-blue-500' : 'bg-red-500'
+                                                        }>
+                                                            {activity.status}
+                                                        </Badge>
+                                                    </div>
+                                                ))
+                                            )}
                                         </div>
                                     </CardContent>
                                 </Card>
                             </TabsContent>
 
-                            {/* Students Tab */}
                             <TabsContent value="students" className="space-y-6">
-                                <div className="flex justify-between items-center">
+                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                     <h2 className="text-2xl font-bold">Student Management</h2>
                                     <div className="flex gap-2">
-                                        <Button variant="outline">Export Data</Button>
-                                        <AddStudentForm />
+                                        <AddStudentForm onSubmitted={refresh} />
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-blue-600">{universityStats && universityStats.totalStudents}</h3>
+                                            <h3 className="text-2xl font-bold text-blue-600">{universityStats?.totalStudents ?? 0}</h3>
                                             <p className="text-muted-foreground">Total Students</p>
                                         </CardContent>
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-green-600">{departmentStats ? departmentStats.studentJoindThisYear : '0'}</h3>
-                                            <p className="text-muted-foreground">New This Semester</p>
+                                            <h3 className="text-2xl font-bold text-green-600">{departmentStats?.studentsJoinedThisYear ?? 0}</h3>
+                                            <p className="text-muted-foreground">New This Year</p>
                                         </CardContent>
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-purple-600">{departmentStats ? departmentStats.graduatesThisYear : '0'}</h3>
-                                            <p className="text-muted-foreground">Graduates This Year</p>
+                                            <h3 className="text-2xl font-bold text-purple-600">{departmentStats?.graduatesThisYear ?? 0}</h3>
+                                            <p className="text-muted-foreground">Final Year Students</p>
                                         </CardContent>
                                     </Card>
                                 </div>
 
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle>Student Distribution by Department</CardTitle>
+                                        <CardTitle>All Students</CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <div className="space-y-4">
-                                            {departments && departments.map((dept, index) => (
-                                                <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                                                    <div className="flex-1">
-                                                        <h4 className="font-medium">{dept.name}</h4>
-                                                        <p className="text-sm text-muted-foreground">{dept.students} students • {dept.faculty} faculty</p>
+                                        <div className="space-y-3 max-h-[480px] overflow-y-auto">
+                                            {students.map((s) => (
+                                                <div key={s.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 border rounded-lg">
+                                                    <div>
+                                                        <h4 className="font-medium">{s.fullName}</h4>
+                                                        <p className="text-sm text-muted-foreground">
+                                                            {s.studentId} · {s.department?.name ?? 'No dept'} · {s.currentSemester}
+                                                        </p>
                                                     </div>
-                                                    <div className="text-right">
-                                                        <p className="font-medium">৳{(dept.revenue / 1000000).toFixed(2)}M</p>
-                                                        <p className="text-sm text-muted-foreground">Revenue</p>
+                                                    <div className="flex items-center gap-3">
+                                                        <Badge variant="outline">CGPA {s.cgpa.toFixed(2)}</Badge>
+                                                        <Badge className={s.user.isActive ? 'bg-green-500' : 'bg-red-500'}>
+                                                            {s.user.isActive ? 'Active' : 'Inactive'}
+                                                        </Badge>
                                                     </div>
                                                 </div>
                                             ))}
@@ -430,110 +369,120 @@ export function AdminDashboard() {
                                 </Card>
                             </TabsContent>
 
-                            {/* Faculty Tab */}
                             <TabsContent value="faculty" className="space-y-6">
-                                <div className="flex justify-between items-center">
+                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                     <h2 className="text-2xl font-bold">Faculty Management</h2>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                         <PerformanceReviewForm />
-                                        <AddFacultyForm />
+                                        <AddFacultyForm onSubmitted={refresh} />
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-purple-600">842</h3>
+                                            <h3 className="text-2xl font-bold text-purple-600">{facultyBreakdown?.total ?? 0}</h3>
                                             <p className="text-muted-foreground">Total Faculty</p>
                                         </CardContent>
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-blue-600">156</h3>
+                                            <h3 className="text-2xl font-bold text-blue-600">{facultyBreakdown?.professors ?? 0}</h3>
                                             <p className="text-muted-foreground">Professors</p>
                                         </CardContent>
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-green-600">324</h3>
+                                            <h3 className="text-2xl font-bold text-green-600">{facultyBreakdown?.associate ?? 0}</h3>
                                             <p className="text-muted-foreground">Associate Prof.</p>
                                         </CardContent>
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-orange-600">362</h3>
+                                            <h3 className="text-2xl font-bold text-orange-600">{facultyBreakdown?.assistant ?? 0}</h3>
                                             <p className="text-muted-foreground">Assistant Prof.</p>
                                         </CardContent>
                                     </Card>
                                 </div>
+
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>All Faculty</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="space-y-3 max-h-[480px] overflow-y-auto">
+                                            {faculty.map((f) => (
+                                                <div key={f.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 border rounded-lg">
+                                                    <div>
+                                                        <h4 className="font-medium">{f.fullName}</h4>
+                                                        <p className="text-sm text-muted-foreground">
+                                                            {f.employeeId} · {f.jobTitle} · {f.department?.name ?? 'No dept'}
+                                                        </p>
+                                                    </div>
+                                                    <div className="flex items-center gap-3">
+                                                        <Badge variant="outline">{f._count.courses} courses</Badge>
+                                                        <Badge variant="outline">★ {f.avgRating.toFixed(1)}</Badge>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </CardContent>
+                                </Card>
                             </TabsContent>
 
-                            {/* Finances Tab */}
                             <TabsContent value="finances" className="space-y-6">
                                 <div className="flex justify-between items-center">
                                     <h2 className="text-2xl font-bold">Financial Management</h2>
-                                    <div className="flex gap-2">
-                                        <Button variant="outline">Generate Report</Button>
-                                        <Button className="bg-linear-to-r from-green-600 to-blue-600">Export Data</Button>
-                                    </div>
+                                    <Button variant="outline" onClick={refresh}>Refresh</Button>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <Card>
                                         <CardHeader>
-                                            <CardTitle>Revenue Breakdown</CardTitle>
+                                            <CardTitle>Revenue by Fee Type</CardTitle>
                                         </CardHeader>
                                         <CardContent className="space-y-4">
-                                            <div className="space-y-3">
-                                                <div className="flex justify-between">
-                                                    <span>Tuition Fees</span>
-                                                    <span className="font-medium">৳35.2M (77%)</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span>Admission Fees</span>
-                                                    <span className="font-medium">৳4.8M (11%)</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span>Lab & Library Fees</span>
-                                                    <span className="font-medium">৳3.2M (7%)</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span>Other Fees</span>
-                                                    <span className="font-medium">৳2.3M (5%)</span>
-                                                </div>
-                                            </div>
+                                            {financeBreakdown?.breakdown.length ? (
+                                                financeBreakdown.breakdown.map((item) => (
+                                                    <div key={item.type} className="flex justify-between">
+                                                        <span>{item.type}</span>
+                                                        <span className="font-medium">
+                                                            ৳{(item.amount / 1_000_000).toFixed(2)}M ({item.percent}%)
+                                                        </span>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <p className="text-sm text-muted-foreground">No payment data yet</p>
+                                            )}
                                         </CardContent>
                                     </Card>
 
                                     <Card>
                                         <CardHeader>
-                                            <CardTitle>Payment Methods</CardTitle>
+                                            <CardTitle>Summary</CardTitle>
                                         </CardHeader>
-                                        <CardContent className="space-y-4">
-                                            <div className="space-y-3">
-                                                <div className="flex justify-between">
-                                                    <span>Bank Transfer</span>
-                                                    <span className="font-medium">45%</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span>Mobile Banking</span>
-                                                    <span className="font-medium">35%</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span>Card Payment</span>
-                                                    <span className="font-medium">15%</span>
-                                                </div>
-                                                <div className="flex justify-between">
-                                                    <span>Cash</span>
-                                                    <span className="font-medium">5%</span>
-                                                </div>
+                                        <CardContent className="space-y-3">
+                                            <div className="flex justify-between">
+                                                <span>Total Collected (paid)</span>
+                                                <span className="font-medium text-green-600">
+                                                    ৳{((universityStats?.collectedFees ?? 0) / 1_000).toLocaleString()}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span>Pending / Overdue</span>
+                                                <span className="font-medium text-red-600">
+                                                    ৳{((universityStats?.pendingFees ?? 0) / 1_000).toLocaleString()}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span>Collection Rate</span>
+                                                <span className="font-medium">{collectedRate.toFixed(1)}%</span>
                                             </div>
                                         </CardContent>
                                     </Card>
                                 </div>
                             </TabsContent>
 
-                            {/* Departments Tab */}
                             <TabsContent value="departments" className="space-y-6">
                                 <Card>
                                     <CardHeader>
@@ -541,18 +490,18 @@ export function AdminDashboard() {
                                     </CardHeader>
                                     <CardContent>
                                         <div className="space-y-4">
-                                            {departments && departments.map((dept, index) => (
+                                            {departments.map((dept, index) => (
                                                 <Card key={index} className="p-4">
-                                                    <div className="flex justify-between items-center">
+                                                    <div className="flex flex-col sm:flex-row justify-between gap-2">
                                                         <div>
                                                             <h4 className="font-medium">{dept.name}</h4>
                                                             <p className="text-sm text-muted-foreground">
-                                                                {dept.students} students • {dept.faculty} faculty members
+                                                                {dept.students} students · {dept.faculty} faculty members
                                                             </p>
                                                         </div>
                                                         <div className="text-right">
-                                                            <p className="font-bold">৳{(dept.revenue / 1000000).toFixed(2)}M</p>
-                                                            <p className="text-sm text-muted-foreground">Annual Revenue</p>
+                                                            <p className="font-bold">৳{(dept.revenue / 1_000_000).toFixed(2)}M</p>
+                                                            <p className="text-sm text-muted-foreground">Fee Revenue</p>
                                                         </div>
                                                     </div>
                                                 </Card>
@@ -562,7 +511,6 @@ export function AdminDashboard() {
                                 </Card>
                             </TabsContent>
 
-                            {/* System Tab */}
                             <TabsContent value="system" className="space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <Card>
@@ -583,12 +531,12 @@ export function AdminDashboard() {
                                                     <Badge className="bg-green-500">Healthy</Badge>
                                                 </div>
                                                 <div className="flex justify-between items-center">
-                                                    <span>Backup Status</span>
-                                                    <Badge className="bg-green-500">Current</Badge>
+                                                    <span>Students in DB</span>
+                                                    <span className="font-medium">{universityStats?.totalStudents}</span>
                                                 </div>
                                                 <div className="flex justify-between items-center">
-                                                    <span>SSL Certificate</span>
-                                                    <Badge className="bg-green-500">Valid</Badge>
+                                                    <span>Faculty in DB</span>
+                                                    <span className="font-medium">{universityStats?.totalFaculty}</span>
                                                 </div>
                                             </div>
                                         </CardContent>
@@ -604,20 +552,15 @@ export function AdminDashboard() {
                                         <CardContent className="space-y-4">
                                             <div className="space-y-3">
                                                 <div className="flex justify-between items-center">
-                                                    <span>Failed Login Attempts</span>
-                                                    <span className="font-medium">12 (Last 24h)</span>
+                                                    <span>Active Users</span>
+                                                    <span className="font-medium">
+                                                        {(students.filter(s => s.user.isActive).length) +
+                                                            (faculty.filter(f => f.user.isActive).length)}
+                                                    </span>
                                                 </div>
                                                 <div className="flex justify-between items-center">
-                                                    <span>Active Sessions</span>
-                                                    <span className="font-medium">2,845</span>
-                                                </div>
-                                                <div className="flex justify-between items-center">
-                                                    <span>Last Security Scan</span>
-                                                    <span className="font-medium">2 hours ago</span>
-                                                </div>
-                                                <div className="flex justify-between items-center">
-                                                    <span>Threats Blocked</span>
-                                                    <span className="font-medium">0 (Today)</span>
+                                                    <span>System Logs</span>
+                                                    <span className="font-medium">{recentActivities.length} recent</span>
                                                 </div>
                                             </div>
                                         </CardContent>
