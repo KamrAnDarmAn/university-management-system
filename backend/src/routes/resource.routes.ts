@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Request, Router } from "express";
 import { PaymentStatus, Role } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 
@@ -14,7 +14,8 @@ router.get("/departments", async (_req, res) => {
   } catch (error: unknown) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to fetch departments",
+      error:
+        error instanceof Error ? error.message : "Failed to fetch departments",
     });
   }
 });
@@ -35,7 +36,8 @@ router.get("/students", async (_req, res) => {
   } catch (error: unknown) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to fetch students",
+      error:
+        error instanceof Error ? error.message : "Failed to fetch students",
     });
   }
 });
@@ -88,8 +90,14 @@ router.get("/courses", async (req, res) => {
 
 router.patch("/students/:id", async (req, res) => {
   try {
-    const { fullName, phone, address, dateOfBirth, profilePicture, departmentId } =
-      req.body;
+    const {
+      fullName,
+      phone,
+      address,
+      dateOfBirth,
+      profilePicture,
+      departmentId,
+    } = req.body;
     const student = await prisma.student.update({
       where: { id: req.params.id },
       data: {
@@ -97,7 +105,9 @@ router.patch("/students/:id", async (req, res) => {
         ...(phone !== undefined && { phone }),
         ...(address !== undefined && { address }),
         ...(profilePicture !== undefined && { profilePicture }),
-        ...(departmentId !== undefined && { departmentId: departmentId || null }),
+        ...(departmentId !== undefined && {
+          departmentId: departmentId || null,
+        }),
         ...(dateOfBirth !== undefined && {
           dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null,
         }),
@@ -107,14 +117,47 @@ router.patch("/students/:id", async (req, res) => {
   } catch (error: unknown) {
     res.status(400).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to update student",
+      error:
+        error instanceof Error ? error.message : "Failed to update student",
     });
   }
 });
 
-router.post("/courses", async (req, res) => {
+interface CourseBody {
+  code: string;
+  name: string;
+  credits: number;
+  semester: string;
+  schedule: string;
+  description: string | null;
+  facultyId: string;
+  departmentId: string;
+}
+
+router.post("/courses", async (req: Request<{}, {}, CourseBody>, res) => {
   try {
-    const course = await prisma.course.create({ data: req.body });
+    const {
+      code,
+      name,
+      credits,
+      semester,
+      schedule,
+      description,
+      facultyId,
+      departmentId,
+    } = req.body;
+    const course = await prisma.course.create({
+      data: {
+        code,
+        name,
+        credits,
+        semester,
+        schedule,
+        description,
+        facultyId,
+        departmentId,
+      },
+    });
     res.status(201).json({ success: true, data: course });
   } catch (error: unknown) {
     res.status(400).json({
@@ -131,7 +174,8 @@ router.post("/enrollments", async (req, res) => {
   } catch (error: unknown) {
     res.status(400).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to create enrollment",
+      error:
+        error instanceof Error ? error.message : "Failed to create enrollment",
     });
   }
 });
@@ -146,7 +190,8 @@ router.post("/assignments", async (req, res) => {
   } catch (error: unknown) {
     res.status(400).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to create assignment",
+      error:
+        error instanceof Error ? error.message : "Failed to create assignment",
     });
   }
 });
@@ -166,7 +211,9 @@ router.post("/research-projects", async (req, res) => {
     res.status(400).json({
       success: false,
       error:
-        error instanceof Error ? error.message : "Failed to create research project",
+        error instanceof Error
+          ? error.message
+          : "Failed to create research project",
     });
   }
 });
@@ -181,7 +228,8 @@ router.post("/attendances", async (req, res) => {
   } catch (error: unknown) {
     res.status(400).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to record attendance",
+      error:
+        error instanceof Error ? error.message : "Failed to record attendance",
     });
   }
 });
@@ -218,7 +266,8 @@ router.post("/fee-payments", async (req, res) => {
   } catch (error: unknown) {
     res.status(400).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to create fee payment",
+      error:
+        error instanceof Error ? error.message : "Failed to create fee payment",
     });
   }
 });

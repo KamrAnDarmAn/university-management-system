@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { AddStudentForm, AddFacultyForm, PerformanceReviewForm } from './forms';
 import { useAdminDashboard } from '../hooks/use-admin-dashboard';
 import { DashboardError, DashboardLoading } from './dashboard-loading';
+import Navbar from './Navbar';
 
 const systemHealth = {
     serverUptime: 99.8,
@@ -67,29 +68,8 @@ export function AdminDashboard() {
 
     return (
         <div className="min-h-screen bg-background">
-            <header className="bg-background/80 backdrop-blur-md border-b sticky top-0 z-50">
-                <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                        <img src={universityLogo} alt="University" className="h-10 w-auto" />
-                        <div>
-                            <h1 className="font-bold">Admin Portal</h1>
-                            <p className="text-sm text-muted-foreground">Welcome back, {profile?.fullName}</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                        <Button variant="ghost" size="icon" className="relative">
-                            <Bell className="h-5 w-5" />
-                        </Button>
-                        <Button variant="ghost" onClick={() => {
-                            session.logout();
-                            navigate('/');
-                        }} className="flex items-center gap-2">
-                            <LogOut className="h-4 w-4" />
-                            Logout
-                        </Button>
-                    </div>
-                </div>
-            </header>
+
+            <Navbar title='Admin Portal' description={`Welcome back, ${profile?.fullName}`} />
 
             <div className="container mx-auto px-4 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -123,7 +103,7 @@ export function AdminDashboard() {
                             <CardHeader>
                                 <CardTitle className="text-lg">Quick Actions</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2">
+                            <CardContent className="space-y-2 flex flex-col">
                                 <AddStudentForm onSubmitted={refresh} trigger={
                                     <Button variant="outline" className="w-full justify-start">
                                         <Users className="h-4 w-4 mr-2" />
@@ -289,19 +269,18 @@ export function AdminDashboard() {
                                             ) : (
                                                 recentActivities.map((activity, index) => (
                                                     <div key={index} className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent">
-                                                        <div className={`w-2 h-2 rounded-full mt-2 ${
-                                                            activity.status === 'success' ? 'bg-green-500' :
+                                                        <div className={`w-2 h-2 rounded-full mt-2 ${activity.status === 'success' ? 'bg-green-500' :
                                                             activity.status === 'warning' ? 'bg-yellow-500' :
-                                                            activity.status === 'info' ? 'bg-blue-500' : 'bg-red-500'
-                                                        }`} />
+                                                                activity.status === 'info' ? 'bg-blue-500' : 'bg-red-500'
+                                                            }`} />
                                                         <div className="flex-1">
                                                             <h4 className="font-medium">{activity.description}</h4>
                                                             <p className="text-sm text-muted-foreground">{activity.time}</p>
                                                         </div>
                                                         <Badge className={
                                                             activity.status === 'success' ? 'bg-green-500' :
-                                                            activity.status === 'warning' ? 'bg-yellow-500' :
-                                                            activity.status === 'info' ? 'bg-blue-500' : 'bg-red-500'
+                                                                activity.status === 'warning' ? 'bg-yellow-500' :
+                                                                    activity.status === 'info' ? 'bg-blue-500' : 'bg-red-500'
                                                         }>
                                                             {activity.status}
                                                         </Badge>

@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 
 export const getStudentDashboard = async (req: Request, res: Response) => {
   try {
-    const { studentId } = req.params;
+    const { studentId } = req.params as any;
 
     const student = await prisma.student.findUnique({
       where: { id: studentId },
@@ -36,7 +36,9 @@ export const getStudentDashboard = async (req: Request, res: Response) => {
     });
 
     if (!student) {
-      return res.status(404).json({ success: false, message: "Student not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Student not found" });
     }
 
     const notices = await prisma.notice.findMany({
@@ -54,7 +56,9 @@ export const getStudentDashboard = async (req: Request, res: Response) => {
       },
     });
 
-    const present = student.attendances.filter((a) => a.status === "PRESENT").length;
+    const present = student.attendances.filter(
+      (a) => a.status === "PRESENT",
+    ).length;
     const attendanceRate = student.attendances.length
       ? Math.round((present / student.attendances.length) * 100)
       : 0;
@@ -91,9 +95,7 @@ export const getStudentDashboard = async (req: Request, res: Response) => {
       amount: f.amount,
       status: f.status.toLowerCase(),
       semester: f.semester,
-      dueDate: f.paidAt
-        ? new Date(f.paidAt).toLocaleDateString()
-        : "—",
+      dueDate: f.paidAt ? new Date(f.paidAt).toLocaleDateString() : "—",
       transactionId: f.transactionId,
     }));
 

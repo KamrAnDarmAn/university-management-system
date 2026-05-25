@@ -58,8 +58,12 @@ export function useCourses(facultyId?: string) {
 
   useEffect(() => {
     const query = facultyId ? `?facultyId=${facultyId}` : "";
-    apiRequest<CourseOption[]>(`/courses${query}`)
+    // apiRequest<CourseOption[]>(`/courses${query}`)
+    apiRequest<CourseOption[]>(
+      `http://localhost:4000/api/faculty/courses/${query}`,
+    )
       .then((res) => {
+        console.log("COURSES", res.data, "faculty-id", query);
         if (res.success && res.data) setCourses(res.data);
       })
       .finally(() => setLoading(false));

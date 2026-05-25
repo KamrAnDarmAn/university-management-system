@@ -20,6 +20,7 @@ import {
     MarkAttendanceForm,
     PostNoticeForm,
 } from './forms';
+import Navbar from './Navbar';
 
 export function FacultyDashboard() {
     const session = useSession();
@@ -45,40 +46,11 @@ export function FacultyDashboard() {
     }
 
     const { profile, stats, courses, coursePerformance, recentActivities, upcomingTasks, research } = data;
+    console.log('WHOLE DATA: ', data)
 
     return (
         <div className="min-h-screen bg-background">
-            <header className="bg-background/80 backdrop-blur-md border-b sticky top-0 z-50">
-                <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                        <img src={universityLogo} alt="University" className="h-10 w-auto" />
-                        <div>
-                            <h1 className="font-bold">Faculty Portal</h1>
-                            <p className="text-sm text-muted-foreground">Welcome back, {profile.fullName}</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                        <Button variant="ghost" size="icon" className="relative">
-                            <Bell className="h-5 w-5" />
-                            {activeNotifications > 0 && (
-                                <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-red-500">
-                                    {activeNotifications}
-                                </Badge>
-                            )}
-                        </Button>
-                        <Button variant="ghost" size="icon">
-                            <Sun className="h-5 w-5" />
-                        </Button>
-                        <Button variant="ghost" className="flex items-center gap-2" onClick={() => {
-                            session.logout();
-                            navigate('/');
-                        }}>
-                            <LogOut className="h-4 w-4" />
-                            Logout
-                        </Button>
-                    </div>
-                </div>
-            </header>
+            <Navbar title='Faculty Portal' description={`Welcome back, ${profile.fullName}`} />
 
             <div className="container mx-auto px-4 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -123,7 +95,7 @@ export function FacultyDashboard() {
                             <CardHeader>
                                 <CardTitle className="text-lg">Quick Actions</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2">
+                            <CardContent className="space-y-2 flex flex-col">
                                 <CreateAssignmentForm defaultFacultyId={facultyProfileId} />
                                 <MarkAttendanceForm />
                                 <PostNoticeForm defaultPostedById={facultyProfileId} />

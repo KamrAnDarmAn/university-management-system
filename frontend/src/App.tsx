@@ -105,7 +105,6 @@ const App = () => {
   const navigate = useNavigate()
   const session = useSession(state => state)
   useEffect(() => {
-    console.log(session.user)
     if (session.user) {
       switch (session.user.user.role) {
         case 'STUDENT':
@@ -123,15 +122,15 @@ const App = () => {
   return (
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
 
-    <Routes>
-      <Route index element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
+      <Routes>
+        <Route index element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
 
-      <Route path="/admin/dashboard" element={<AdminDashboard />} />
-      <Route path="/faculty/dashboard" element={<FacultyDashboard />} />
-      <Route path="/student/dashboard" element={<StudentDashboard />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/faculty/dashboard" element={<FacultyDashboard />} />
+        <Route path="/student/dashboard" element={<StudentDashboard />} />
 
-    </Routes>
+      </Routes>
     </ThemeProvider>
   )
 }

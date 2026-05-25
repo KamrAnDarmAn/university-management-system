@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 
 export const getFacultyDashboard = async (req: Request, res: Response) => {
   try {
-    const { facultyId } = req.params;
+    const { facultyId } = req.params as any;
 
     const faculty = await prisma.faculty.findUnique({
       where: { id: facultyId },
@@ -27,7 +27,9 @@ export const getFacultyDashboard = async (req: Request, res: Response) => {
     });
 
     if (!faculty) {
-      return res.status(404).json({ success: false, message: "Faculty not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Faculty not found" });
     }
 
     const studentIds = new Set<string>();
@@ -37,7 +39,9 @@ export const getFacultyDashboard = async (req: Request, res: Response) => {
 
     const courses = faculty.courses.map((course) => {
       const grades = course.results.map((r) => r.grade);
-      const present = course.attendances.filter((a) => a.status === "PRESENT").length;
+      const present = course.attendances.filter(
+        (a) => a.status === "PRESENT",
+      ).length;
       const totalAtt = course.attendances.length;
       const passCount = grades.filter((g) => !["F", "W"].includes(g)).length;
 
@@ -68,21 +72,27 @@ export const getFacultyDashboard = async (req: Request, res: Response) => {
     }));
 
     const recentActivities = Array.isArray(faculty.recentActivities)
-      ? (faculty.recentActivities as { action?: string; details?: string; timestamp?: string }[]).map(
-          (a) => ({
-            type: "Activity",
-            description: a.details ?? a.action ?? "Activity",
-            time: formatRelativeTime(a.timestamp),
-          }),
-        )
+      ? (
+          faculty.recentActivities as {
+            action?: string;
+            details?: string;
+            timestamp?: string;
+          }[]
+        ).map((a) => ({
+          type: "Activity",
+          description: a.details ?? a.action ?? "Activity",
+          time: formatRelativeTime(a.timestamp),
+        }))
       : [];
 
     const upcomingTasks = Array.isArray(faculty.upcomingTasks)
-      ? (faculty.upcomingTasks as {
-          title?: string;
-          dueDate?: string;
-          priority?: string;
-        }[]).map((t) => ({
+      ? (
+          faculty.upcomingTasks as {
+            title?: string;
+            dueDate?: string;
+            priority?: string;
+          }[]
+        ).map((t) => ({
           task: t.title ?? "Task",
           deadline: t.dueDate
             ? new Date(t.dueDate).toLocaleDateString()

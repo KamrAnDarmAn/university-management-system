@@ -127,7 +127,7 @@ export function AddCourseForm({
       onOpenChange={setOpen}
       trigger={
         trigger ?? (
-          <Button className="bg-gradient-to-r from-purple-600 to-pink-600">
+          <Button className="bg-linear-to-r from-purple-600 to-pink-600">
             Add New Course
           </Button>
         )

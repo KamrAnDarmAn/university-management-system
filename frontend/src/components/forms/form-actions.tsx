@@ -20,7 +20,7 @@ export function FormActions({
           {cancelLabel}
         </Button>
       )}
-      <Button type="submit" disabled={isSubmitting} className="min-w-[120px]">
+      <Button type="submit" disabled={isSubmitting} className="min-w-30">
         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {submitLabel}
       </Button>
