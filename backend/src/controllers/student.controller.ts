@@ -108,6 +108,8 @@ export const getStudentDashboard = async (req: Request, res: Response) => {
       : [];
 
     const enrollments = student.enrollments.map((e) => ({
+      enrollmentId: e.id,
+      courseId: e.courseId,
       code: e.course.code,
       name: e.course.name,
       credits: e.course.credits,
@@ -161,6 +163,66 @@ export const getStudentDashboard = async (req: Request, res: Response) => {
       success: false,
       message: "Failed to load student dashboard",
       error: error instanceof Error ? error.message : error,
+    });
+  }
+};
+
+export const getStudentDetail = async (req: Request, res: Response) => {
+  try {
+    const student = await prisma.student.findUnique({
+      where: { id: req.params.id as string },
+      include: {
+        user: { select: { id: true, email: true, isActive: true } },
+        department: { select: { name: true, code: true } },
+        enrollments: {
+          include: {
+            course: {
+              select: { id: true, code: true, name: true, semester: true },
+            },
+          },
+        },
+        feePayments: { orderBy: { semester: "desc" }, take: 10 },
+        results: {
+          include: { course: { select: { code: true, name: true } } },
+          take: 10,
+        },
+      },
+    });
+    if (!student) {
+      return res
+        .status(404)
+        .json({ success: false, error: "Student not found" });
+    }
+    res.json({ success: true, data: student });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to load student",
+    });
+  }
+};
+
+export const setStudentActive = async (req: Request, res: Response) => {
+  try {
+    const { isActive } = req.body;
+    const student = await prisma.student.findUnique({
+      where: { id: req.params.id as string },
+      select: { userId: true },
+    });
+    if (!student) {
+      return res
+        .status(404)
+        .json({ success: false, error: "Student not found" });
+    }
+    await prisma.user.update({
+      where: { id: student.userId },
+      data: { isActive: Boolean(isActive) },
+    });
+    res.json({ success: true, message: "Student status updated" });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to update status",
     });
   }
 };

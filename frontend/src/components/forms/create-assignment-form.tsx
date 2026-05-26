@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -13,12 +13,38 @@ import { FormActions } from "./form-actions";
 import { FormDialog } from "./form-dialog";
 import { useCourses, useFaculty } from "./use-form-options";
 
-function CreateAssignmentFormBody({
+export function CreateAssignmentInline({
   defaultFacultyId,
+  defaultCourseId,
   onSuccess,
 }: {
   defaultFacultyId?: string;
+  defaultCourseId?: string;
   onSuccess?: () => void;
+}) {
+  return (
+    <div className="border rounded-lg p-3 bg-muted/20">
+      <p className="text-sm font-medium mb-3">New assignment</p>
+      <CreateAssignmentFormBody
+        defaultFacultyId={defaultFacultyId}
+        defaultCourseId={defaultCourseId}
+        onSuccess={onSuccess}
+        compact
+      />
+    </div>
+  );
+}
+
+function CreateAssignmentFormBody({
+  defaultFacultyId,
+  defaultCourseId,
+  onSuccess,
+  compact,
+}: {
+  defaultFacultyId?: string;
+  defaultCourseId?: string;
+  onSuccess?: () => void;
+  compact?: boolean;
 }) {
   const { faculty, loading: facultyLoading } = useFaculty();
   const facultyId = defaultFacultyId ?? "";
@@ -31,13 +57,18 @@ function CreateAssignmentFormBody({
     resolver: zodResolver(createAssignmentSchema),
     defaultValues: {
       title: "",
-      courseId: "",
+      courseId: defaultCourseId ?? "",
       facultyId: defaultFacultyId ?? "",
       dueDate: "",
       description: "",
       maxMarks: 100,
     },
   });
+
+  useEffect(() => {
+    if (defaultCourseId) form.setValue("courseId", defaultCourseId);
+    if (defaultFacultyId) form.setValue("facultyId", defaultFacultyId);
+  }, [defaultCourseId, defaultFacultyId, form]);
 
   const selectedFacultyId = form.watch("facultyId");
   const { courses: facultyCourses } = useCourses(
@@ -87,13 +118,15 @@ function CreateAssignmentFormBody({
           }))}
           disabled={facultyLoading || !!defaultFacultyId}
         />
-        <FormSelect
-          control={form.control}
-          name="courseId"
-          label="Course"
-          options={courseOptions}
-          disabled={courseLoading}
-        />
+        {!defaultCourseId && (
+          <FormSelect
+            control={form.control}
+            name="courseId"
+            label="Course"
+            options={courseOptions}
+            disabled={courseLoading}
+          />
+        )}
         <FormInput control={form.control} name="dueDate" label="Due date" type="datetime-local" />
         <FormInput control={form.control} name="maxMarks" label="Max marks" type="number" />
         <FormTextarea
@@ -103,7 +136,10 @@ function CreateAssignmentFormBody({
           className="sm:col-span-2"
         />
       </FormSection>
-      <FormActions isSubmitting={submitting} submitLabel="Create assignment" />
+      <FormActions
+        isSubmitting={submitting}
+        submitLabel={compact ? "Add assignment" : "Create assignment"}
+      />
     </form>
   );
 }

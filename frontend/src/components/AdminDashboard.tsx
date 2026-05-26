@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -16,6 +16,8 @@ import { useNavigate } from 'react-router-dom';
 import { AddStudentForm, AddFacultyForm, PerformanceReviewForm } from './forms';
 import { useAdminDashboard } from '../hooks/use-admin-dashboard';
 import { DashboardError, DashboardLoading } from './dashboard-loading';
+import { StudentDetailSheet } from './students/student-detail-sheet';
+import { FacultyDetailSheet } from './faculty/faculty-detail-sheet';
 import Navbar from './Navbar';
 
 const systemHealth = {
@@ -65,6 +67,8 @@ export function AdminDashboard() {
     }
 
     const collectedRate = universityStats?.collectedRate ?? 0;
+    const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+    const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(null);
 
     return (
         <div className="min-h-screen bg-background">
@@ -328,7 +332,12 @@ export function AdminDashboard() {
                                     <CardContent>
                                         <div className="space-y-3 max-h-[480px] overflow-y-auto">
                                             {students.map((s) => (
-                                                <div key={s.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 border rounded-lg">
+                                                <button
+                                                    key={s.id}
+                                                    type="button"
+                                                    className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 border rounded-lg hover:bg-accent text-left"
+                                                    onClick={() => setSelectedStudentId(s.id)}
+                                                >
                                                     <div>
                                                         <h4 className="font-medium">{s.fullName}</h4>
                                                         <p className="text-sm text-muted-foreground">
@@ -341,7 +350,7 @@ export function AdminDashboard() {
                                                             {s.user.isActive ? 'Active' : 'Inactive'}
                                                         </Badge>
                                                     </div>
-                                                </div>
+                                                </button>
                                             ))}
                                         </div>
                                     </CardContent>
@@ -391,7 +400,12 @@ export function AdminDashboard() {
                                     <CardContent>
                                         <div className="space-y-3 max-h-[480px] overflow-y-auto">
                                             {faculty.map((f) => (
-                                                <div key={f.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 border rounded-lg">
+                                                <button
+                                                    key={f.id}
+                                                    type="button"
+                                                    className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 border rounded-lg hover:bg-accent text-left"
+                                                    onClick={() => setSelectedFacultyId(f.id)}
+                                                >
                                                     <div>
                                                         <h4 className="font-medium">{f.fullName}</h4>
                                                         <p className="text-sm text-muted-foreground">
@@ -402,7 +416,7 @@ export function AdminDashboard() {
                                                         <Badge variant="outline">{f._count.courses} courses</Badge>
                                                         <Badge variant="outline">★ {f.avgRating.toFixed(1)}</Badge>
                                                     </div>
-                                                </div>
+                                                </button>
                                             ))}
                                         </div>
                                     </CardContent>
@@ -550,6 +564,20 @@ export function AdminDashboard() {
                     </div>
                 </div>
             </div>
+
+            <StudentDetailSheet
+                studentId={selectedStudentId}
+                open={!!selectedStudentId}
+                onOpenChange={(open) => !open && setSelectedStudentId(null)}
+                onChanged={refresh}
+            />
+
+            <FacultyDetailSheet
+                facultyId={selectedFacultyId}
+                open={!!selectedFacultyId}
+                onOpenChange={(open) => !open && setSelectedFacultyId(null)}
+                onChanged={refresh}
+            />
         </div>
     );
 }

@@ -1,6 +1,18 @@
 import { Request, Router } from "express";
 import { PaymentStatus, Role } from "@prisma/client";
 import { prisma } from "../lib/prisma";
+import {
+  deleteAssignment,
+  deleteCourse,
+  deleteEnrollment,
+  getCourseById,
+  updateCourse,
+} from "../controllers/course.controller";
+import { getFacultyDetail } from "../controllers/faculty.controller";
+import {
+  getStudentDetail,
+  setStudentActive,
+} from "../controllers/student.controller";
 
 const router = Router();
 
@@ -62,6 +74,17 @@ router.get("/faculty", async (_req, res) => {
     });
   }
 });
+
+router.get("/courses/:id", getCourseById);
+router.patch("/courses/:id", updateCourse);
+router.delete("/courses/:id", deleteCourse);
+router.delete("/enrollments/:id", deleteEnrollment);
+router.delete("/assignments/:id", deleteAssignment);
+
+router.get("/students/:id/detail", getStudentDetail);
+router.patch("/students/:id/status", setStudentActive);
+
+router.get("/faculty/:id/detail", getFacultyDetail);
 
 router.get("/courses", async (req, res) => {
   try {

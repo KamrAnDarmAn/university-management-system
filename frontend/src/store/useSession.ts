@@ -54,8 +54,6 @@ export const useSession = create<Session>()(
           if (!result.success) toast.error(result.error);
           const { user, token } = result;
 
-          console.log("USER|TOKEN", user, token);
-
           set({ user, token, isLoading: false });
           return { success: true };
         } catch (err: any) {

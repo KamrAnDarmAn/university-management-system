@@ -166,6 +166,41 @@ function modeGrade(grades: string[]): string {
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "—";
 }
 
+export const getFacultyDetail = async (req: Request, res: Response) => {
+  try {
+    const faculty = await prisma.faculty.findUnique({
+      where: { id: req.params.id as string },
+      include: {
+        user: { select: { id: true, email: true, isActive: true } },
+        department: { select: { name: true, code: true } },
+        courses: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            semester: true,
+            credits: true,
+            _count: { select: { enrollments: true, assignments: true } },
+          },
+        },
+        researchProjects: { take: 5, orderBy: { startDate: "desc" } },
+        publications: { take: 5, orderBy: { year: "desc" } },
+      },
+    });
+    if (!faculty) {
+      return res
+        .status(404)
+        .json({ success: false, error: "Faculty not found" });
+    }
+    res.json({ success: true, data: faculty });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to load faculty",
+    });
+  }
+};
+
 function formatRelativeTime(value?: string): string {
   if (!value) return "Recently";
   const date = new Date(value);

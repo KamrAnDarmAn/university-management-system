@@ -63,7 +63,6 @@ export function useCourses(facultyId?: string) {
       `http://localhost:4000/api/faculty/courses/${query}`,
     )
       .then((res) => {
-        console.log("COURSES", res.data, "faculty-id", query);
         if (res.success && res.data) setCourses(res.data);
       })
       .finally(() => setLoading(false));

@@ -160,6 +160,8 @@ export interface StudentDashboardData {
   }[];
   achievements: { title: string; description: string; date?: string }[];
   enrollments: {
+    enrollmentId: string;
+    courseId: string;
     code: string;
     name: string;
     credits: number;

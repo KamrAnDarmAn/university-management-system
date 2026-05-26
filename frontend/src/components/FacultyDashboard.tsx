@@ -20,6 +20,7 @@ import {
     MarkAttendanceForm,
     PostNoticeForm,
 } from './forms';
+import { CourseDetailSheet } from './courses/course-detail-sheet';
 import Navbar from './Navbar';
 
 export function FacultyDashboard() {
@@ -28,6 +29,7 @@ export function FacultyDashboard() {
     const facultyProfileId = (session.user as { id?: string } | null)?.id;
     const { loading, error, data, refresh } = useFacultyDashboard(facultyProfileId);
     const [activeNotifications] = useState(2);
+    const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
 
     if (loading) {
         return (
@@ -46,8 +48,6 @@ export function FacultyDashboard() {
     }
 
     const { profile, stats, courses, coursePerformance, recentActivities, upcomingTasks, research } = data;
-    console.log('WHOLE DATA: ', data)
-
     return (
         <div className="min-h-screen bg-background">
             <Navbar title='Faculty Portal' description={`Welcome back, ${profile.fullName}`} />
@@ -251,7 +251,11 @@ export function FacultyDashboard() {
                                 ) : (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         {courses.map((course) => (
-                                            <Card key={course.id} className="border-2 hover:shadow-lg transition-all duration-300">
+                                            <Card
+                                                key={course.id}
+                                                className="border-2 hover:shadow-lg transition-all duration-300 cursor-pointer"
+                                                onClick={() => setSelectedCourseId(course.id)}
+                                            >
                                                 <CardHeader>
                                                     <div className="flex justify-between items-start">
                                                         <div>
@@ -269,6 +273,7 @@ export function FacultyDashboard() {
                                                     <div className="text-sm text-muted-foreground">
                                                         {course.semester} · {course.credits} credits · {course.assignmentCount} assignments
                                                     </div>
+                                                    <p className="text-xs text-primary font-medium pt-1">Click to manage course →</p>
                                                 </CardContent>
                                             </Card>
                                         ))}
@@ -288,13 +293,18 @@ export function FacultyDashboard() {
                                             </div>
                                             <div className="space-y-3">
                                                 {courses.map((course) => (
-                                                    <div key={course.id} className="flex items-center justify-between p-4 border rounded-lg">
+                                                    <button
+                                                        key={course.id}
+                                                        type="button"
+                                                        className="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-accent text-left"
+                                                        onClick={() => setSelectedCourseId(course.id)}
+                                                    >
                                                         <div>
                                                             <h4 className="font-medium">{course.code} — {course.name}</h4>
                                                             <p className="text-sm text-muted-foreground">{course.studentCount} enrolled students</p>
                                                         </div>
                                                         <Badge variant="outline">{course.attendance} attendance</Badge>
-                                                    </div>
+                                                    </button>
                                                 ))}
                                             </div>
                                         </div>
@@ -313,13 +323,18 @@ export function FacultyDashboard() {
                                     <CardContent>
                                         <div className="space-y-4">
                                             {courses.map((course) => (
-                                                <div key={course.id} className="flex items-center justify-between p-4 border rounded-lg">
+                                                <button
+                                                    key={course.id}
+                                                    type="button"
+                                                    className="w-full flex items-center justify-between p-4 border rounded-lg hover:bg-accent text-left"
+                                                    onClick={() => setSelectedCourseId(course.id)}
+                                                >
                                                     <div>
                                                         <h4 className="font-medium">{course.code} - {course.name}</h4>
                                                         <p className="text-sm text-muted-foreground">{course.schedule}</p>
                                                     </div>
                                                     <Badge variant="outline">{course.studentCount} Students</Badge>
-                                                </div>
+                                                </button>
                                             ))}
                                         </div>
                                     </CardContent>
@@ -381,6 +396,15 @@ export function FacultyDashboard() {
                     </div>
                 </div>
             </div>
+
+            <CourseDetailSheet
+                courseId={selectedCourseId}
+                open={!!selectedCourseId}
+                onOpenChange={(open) => !open && setSelectedCourseId(null)}
+                mode="faculty"
+                facultyId={facultyProfileId}
+                onChanged={refresh}
+            />
         </div>
     );
 }

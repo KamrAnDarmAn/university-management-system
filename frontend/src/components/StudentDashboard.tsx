@@ -17,6 +17,8 @@ import { useNavigate } from 'react-router-dom';
 import { useStudentDashboard } from '../hooks/use-student-dashboard';
 import { DashboardError, DashboardLoading } from './dashboard-loading';
 import { PayFeeForm, RequestCertificateForm, UpdateProfileForm } from './forms';
+import { CourseDetailSheet } from './courses/course-detail-sheet';
+import { NoticeDetailDialog } from './notices/notice-detail-dialog';
 import { ModeToggle } from './mode-toggle';
 import Navbar from './Navbar';
 
@@ -26,6 +28,17 @@ export function StudentDashboard() {
     const studentProfileId = (session.user as { id?: string } | null)?.id;
     const { loading, error, data, refresh } = useStudentDashboard(studentProfileId);
     const [activeNotifications] = useState(3);
+    const [selectedCourse, setSelectedCourse] = useState<{
+        courseId: string;
+        enrollmentId: string;
+    } | null>(null);
+    const [selectedNotice, setSelectedNotice] = useState<{
+        title: string;
+        content: string;
+        type: string;
+        date: string;
+        urgent?: boolean;
+    } | null>(null);
 
     if (loading) {
         return (
@@ -187,13 +200,18 @@ export function StudentDashboard() {
                                         </CardHeader>
                                         <CardContent className="space-y-3">
                                             {notices.slice(0, 3).map((notice) => (
-                                                <div key={notice.id} className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent cursor-pointer">
-                                                    <div className={`w-2 h-2 rounded-full mt-2 ${notice.urgent ? 'bg-red-500' : 'bg-blue-500'}`} />
+                                                <button
+                                                    key={notice.id}
+                                                    type="button"
+                                                    className="w-full flex items-start gap-3 p-3 rounded-lg hover:bg-accent text-left"
+                                                    onClick={() => setSelectedNotice(notice)}
+                                                >
+                                                    <div className={`w-2 h-2 rounded-full mt-2 shrink-0 ${notice.urgent ? 'bg-red-500' : 'bg-blue-500'}`} />
                                                     <div className="flex-1">
                                                         <h4 className="font-medium">{notice.title}</h4>
                                                         <p className="text-sm text-muted-foreground">{notice.date}</p>
                                                     </div>
-                                                </div>
+                                                </button>
                                             ))}
                                         </CardContent>
                                     </Card>
@@ -277,19 +295,20 @@ export function StudentDashboard() {
                                     <CardContent>
                                         <div className="space-y-4">
                                             {notices.map((notice) => (
-                                                <div key={notice.id} className={`p-4 border rounded-lg ${notice.urgent ? 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950' : ''}`}>
-                                                    <div className="flex items-start justify-between gap-4">
-                                                        <div className="flex-1">
-                                                            <h4 className="font-medium flex items-center gap-2 flex-wrap">
-                                                                {notice.title}
-                                                                {notice.urgent && <Badge variant="destructive" className="text-xs">Urgent</Badge>}
-                                                                <Badge variant="outline" className="text-xs">{notice.type}</Badge>
-                                                            </h4>
-                                                            <p className="text-sm text-muted-foreground mt-1">{notice.date}</p>
-                                                            <p className="text-sm mt-2">{notice.content}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                <button
+                                                    key={notice.id}
+                                                    type="button"
+                                                    className={`w-full text-left p-4 border rounded-lg hover:bg-accent ${notice.urgent ? 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950' : ''}`}
+                                                    onClick={() => setSelectedNotice(notice)}
+                                                >
+                                                    <h4 className="font-medium flex items-center gap-2 flex-wrap">
+                                                        {notice.title}
+                                                        {notice.urgent && <Badge variant="destructive" className="text-xs">Urgent</Badge>}
+                                                        <Badge variant="outline" className="text-xs">{notice.type}</Badge>
+                                                    </h4>
+                                                    <p className="text-sm text-muted-foreground mt-1">{notice.date}</p>
+                                                    <p className="text-sm mt-2 line-clamp-2">{notice.content}</p>
+                                                </button>
                                             ))}
                                         </div>
                                     </CardContent>
@@ -312,7 +331,14 @@ export function StudentDashboard() {
                                                 {enrollments.map((course, index) => {
                                                     const result = results.find(r => r.courseCode === course.code);
                                                     return (
-                                                        <Card key={index} className="border-2 hover:shadow-md transition-shadow">
+                                                        <Card
+                                                            key={index}
+                                                            className="border-2 hover:shadow-md transition-shadow cursor-pointer"
+                                                            onClick={() => setSelectedCourse({
+                                                                courseId: course.courseId,
+                                                                enrollmentId: course.enrollmentId,
+                                                            })}
+                                                        >
                                                             <CardHeader className="pb-3">
                                                                 <CardTitle className="text-lg">{course.code}: {course.name}</CardTitle>
                                                                 <Badge variant="outline">{course.credits} Credits</Badge>
@@ -401,6 +427,21 @@ export function StudentDashboard() {
                     </div>
                 </div>
             </div>
+
+            <CourseDetailSheet
+                courseId={selectedCourse?.courseId ?? null}
+                open={!!selectedCourse}
+                onOpenChange={(open) => !open && setSelectedCourse(null)}
+                mode="student"
+                studentEnrollmentId={selectedCourse?.enrollmentId}
+                onChanged={refresh}
+            />
+
+            <NoticeDetailDialog
+                notice={selectedNotice}
+                open={!!selectedNotice}
+                onOpenChange={(open) => !open && setSelectedNotice(null)}
+            />
         </div>
     );
 }
