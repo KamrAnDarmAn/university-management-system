@@ -126,6 +126,7 @@ export const postNoticeSchema = z.object({
   type: z.enum(["GENERAL", "EXAM", "EVENT", "ACADEMIC"]),
   postedById: z.string().min(1, "Posted by is required"),
   targetRole: z.enum(["ALL", "STUDENT", "FACULTY", "ADMIN"]),
+  priority: z.enum(["HIGH", "MEDIUM", "LOW"]),
 });
 
 export type PostNoticeFormValues = z.infer<typeof postNoticeSchema>;
@@ -138,6 +139,7 @@ export const updateProfileSchema = z.object({
   address: optionalString,
   dateOfBirth: z.string().optional(),
   profilePicture: optionalString,
+  priority: z.enum(["HIGH", "MEDIUM", "LOW"]).default("MEDIUM"),
 });
 
 export type UpdateProfileFormValues = z.infer<typeof updateProfileSchema>;
@@ -146,12 +148,7 @@ export const payFeeSchema = z.object({
   studentId: z.string().min(1, "Student is required"),
   semester: semesterPattern,
   amount: z.number().positive("Amount must be positive"),
-  type: z.enum([
-    "SEMESTER_FEE",
-    "EXAM_FEE",
-    "LIBRARY_FEE",
-    "LAB_FEE",
-  ]),
+  type: z.enum(["SEMESTER_FEE", "EXAM_FEE", "LIBRARY_FEE", "LAB_FEE"]),
   status: z.enum(["PENDING", "PAID", "OVERDUE", "REFUNDED"]),
   transactionId: optionalString,
   paidAt: z.string().optional(),

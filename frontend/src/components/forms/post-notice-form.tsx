@@ -25,6 +25,12 @@ const targetRoleOptions = [
   { value: "ADMIN", label: "Admins only" },
 ];
 
+const noticePriority = [
+  { value: 'HIGH', label: 'High' },
+  { value: 'MEDIUM', label: 'Meduim' },
+  { value: 'LOW', label: 'Low' },
+]
+
 function PostNoticeFormBody({
   defaultPostedById,
   onSuccess,
@@ -43,6 +49,8 @@ function PostNoticeFormBody({
       type: "ACADEMIC",
       postedById: defaultPostedById ?? "",
       targetRole: "STUDENT",
+      priority: 'MEDIUM'
+
     },
   });
 
@@ -80,6 +88,16 @@ function PostNoticeFormBody({
           name="targetRole"
           label="Target audience"
           options={targetRoleOptions}
+        />
+        <FormSelect
+          control={form.control}
+          name="priority"
+          label="Priority"
+          options={noticePriority.map((p) => ({
+            value: p.value,
+            label: p.label,
+          }))}
+
         />
         <FormSelect
           control={form.control}
