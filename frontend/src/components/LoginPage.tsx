@@ -9,6 +9,7 @@ import { ArrowLeft, Moon, Sun, User, UserCheck, ShieldCheck, Eye, EyeOff } from 
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import { Link, useLocation, useNavigate, useRoutes } from 'react-router-dom';
 import { useSession } from '../store/useSession';
+import { toast } from 'sonner';
 
 
 
@@ -22,18 +23,22 @@ export function LoginPage() {
     });
     const navigate = useNavigate()
     const handleLogin = async (role: 'STUDENT' | 'FACULTY' | 'ADMIN') => {
-        await session.login({ ...credentials, role })
+        const loginResult = await session.login({ ...credentials, role })
+        if (loginResult.success) {
+            toast.success(loginResult.message)
+            navigate(`/${role.toLocaleLowerCase()}/dashboard`)
+            return;
+        }
+
+        toast.error(loginResult.message)
+
+
     };
 
-    useEffect(() => {
-        if (session.user) {
-            navigate('/')
-        }
-    }, [session.user])
     const demoCredentials = {
-        student: { id: 'ST2024001', password: 'student123' },
-        faculty: { id: 'FC2024001', password: 'faculty123' },
-        admin: { id: 'AD2024001', password: 'admin123' }
+        student: { id: 'ST20263535', password: '12345678' },
+        faculty: { id: 'FAC20264009', password: '12345678' },
+        admin: { id: 'AD20263600', password: '123567899' }
     };
 
     return (

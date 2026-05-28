@@ -13,6 +13,7 @@ import { Button } from "../ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { apiRequest } from "../../lib/api";
 import { CourseDetailSheet } from "../courses/course-detail-sheet";
+import { PayFeeDialog } from "./pay-fee";
 
 type StudentDetail = {
   id: string;
@@ -62,6 +63,7 @@ export function StudentDetailSheet({
   const [loading, setLoading] = useState(false);
   const [courseId, setCourseId] = useState<string | null>(null);
   const [enrollmentId, setEnrollmentId] = useState<string | undefined>();
+  const [selectPayFree, setSelectPayFree] = useState<any>(null)
 
   const load = useCallback(async () => {
     if (!studentId) return;
@@ -117,7 +119,7 @@ export function StudentDetailSheet({
               </div>
               <p className="text-sm text-muted-foreground">{student.user.email}</p>
 
-              <Tabs defaultValue="courses">
+              <Tabs defaultValue="courses" className='flex flex-col'>
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="courses">Courses</TabsTrigger>
                   <TabsTrigger value="fees">Fees</TabsTrigger>
@@ -151,6 +153,9 @@ export function StudentDetailSheet({
                       </span>
                     </div>
                   ))}
+                  <Button
+                    className='w-full'
+                    onClick={() => setSelectPayFree(student)}>Pay free</Button>
                 </TabsContent>
 
                 <TabsContent value="results" className="space-y-2 mt-3">
@@ -180,6 +185,11 @@ export function StudentDetailSheet({
           load();
           onChanged?.();
         }}
+      />
+      <PayFeeDialog
+        student={selectPayFree}
+        open={!!selectPayFree}
+        onOpenChange={(o) => !o && setSelectPayFree(null)}
       />
     </>
   );

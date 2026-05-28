@@ -12,7 +12,7 @@ import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
 import { useFacultyDashboard } from '../hooks/use-faculty-dashboard';
-import { DashboardError, DashboardLoading } from './dashboard-loading';
+import { DashboardError, DashboardLoading } from './DashboardLoading';
 import {
     AddCourseForm,
     AddResearchProjectForm,

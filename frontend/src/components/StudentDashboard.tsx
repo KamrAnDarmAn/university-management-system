@@ -15,23 +15,21 @@ import studentAvatar from '../assets/651002f6876413a3b201123bf1660ae20713e019.pn
 import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
 import { useStudentDashboard } from '../hooks/use-student-dashboard';
-import { DashboardError, DashboardLoading } from './dashboard-loading';
+import { DashboardError, DashboardLoading } from './DashboardLoading';
 import { PayFeeForm, RequestCertificateForm, UpdateProfileForm } from './forms';
 import { CourseDetailSheet } from './courses/course-detail-sheet';
 import { NoticeDetailDialog } from './notices/notice-detail-dialog';
-import { ModeToggle } from './mode-toggle';
 import Navbar from './Navbar';
 
 export function StudentDashboard() {
     const session = useSession();
-    const navigate = useNavigate();
     const studentProfileId = (session.user as { id?: string } | null)?.id;
     const { loading, error, data, refresh } = useStudentDashboard(studentProfileId);
-    const [activeNotifications] = useState(3);
     const [selectedCourse, setSelectedCourse] = useState<{
         courseId: string;
         enrollmentId: string;
     } | null>(null);
+
     const [selectedNotice, setSelectedNotice] = useState<{
         title: string;
         content: string;

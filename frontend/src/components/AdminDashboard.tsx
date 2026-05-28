@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -6,16 +6,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Progress } from './ui/progress';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import {
-    LogOut, Users, GraduationCap, DollarSign,
-    Bell, BarChart, TrendingUp, CheckCircle,
-    School, FileText, Settings, Database, Shield
+    Users, GraduationCap, DollarSign,
+    BarChart, TrendingUp, CheckCircle,
+    School, Database, Shield
 } from 'lucide-react';
-import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import { useSession } from '../store/useSession';
 import { useNavigate } from 'react-router-dom';
 import { AddStudentForm, AddFacultyForm, PerformanceReviewForm } from './forms';
 import { useAdminDashboard } from '../hooks/use-admin-dashboard';
-import { DashboardError, DashboardLoading } from './dashboard-loading';
+import { DashboardError, DashboardLoading } from './DashboardLoading';
 import { StudentDetailSheet } from './students/student-detail-sheet';
 import { FacultyDetailSheet } from './faculty/faculty-detail-sheet';
 import Navbar from './Navbar';
@@ -44,7 +43,14 @@ export function AdminDashboard() {
         refresh,
     } = useAdminDashboard();
 
+    const collectedRate = universityStats?.collectedRate ?? 0;
+    const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+    const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(null);
+
     const departments = departmentStats?.departments ?? [];
+    const studentGraduateThisYear = useMemo(() => {
+        return students.filter(st => st.academicYear === 'Final Year')
+    }, [students])
 
     useEffect(() => {
         if (!session.user) navigate('/');
@@ -66,9 +72,6 @@ export function AdminDashboard() {
         );
     }
 
-    const collectedRate = universityStats?.collectedRate ?? 0;
-    const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
-    const [selectedFacultyId, setSelectedFacultyId] = useState<string | null>(null);
 
     return (
         <div className="min-h-screen bg-background">
@@ -319,7 +322,7 @@ export function AdminDashboard() {
                                     </Card>
                                     <Card>
                                         <CardContent className="p-6 text-center">
-                                            <h3 className="text-2xl font-bold text-purple-600">{departmentStats?.graduatesThisYear ?? 0}</h3>
+                                            <h3 className="text-2xl font-bold text-purple-600">{studentGraduateThisYear.length ?? 0}</h3>
                                             <p className="text-muted-foreground">Final Year Students</p>
                                         </CardContent>
                                     </Card>
@@ -398,7 +401,7 @@ export function AdminDashboard() {
                                         <CardTitle>All Faculty</CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <div className="space-y-3 max-h-[480px] overflow-y-auto">
+                                        <div className="space-y-3 max-h-120 overflow-y-auto">
                                             {faculty.map((f) => (
                                                 <button
                                                     key={f.id}
@@ -414,7 +417,7 @@ export function AdminDashboard() {
                                                     </div>
                                                     <div className="flex items-center gap-3">
                                                         <Badge variant="outline">{f._count.courses} courses</Badge>
-                                                        <Badge variant="outline">★ {f.avgRating.toFixed(1)}</Badge>
+                                                        {/* <Badge variant="outline">★ {f.avgRating.toFixed(1)}</Badge> */}
                                                     </div>
                                                 </button>
                                             ))}

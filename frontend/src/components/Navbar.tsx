@@ -3,7 +3,7 @@ import { Button } from './ui/button'
 import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import { Bell, LogOut, Moon, Sun } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ModeToggle } from './mode-toggle';
+import { ModeToggle } from './ToggleMode';
 import { useSession } from '../store/useSession';
 import { string } from 'zod';
 

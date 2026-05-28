@@ -99,7 +99,7 @@ import { AdminDashboard } from "./components/AdminDashboard";
 import { FacultyDashboard } from "./components/FacultyDashboard";
 import { StudentDashboard } from "./components/StudentDashboard";
 import { useEffect } from "react";
-import { ThemeProvider } from "@/components/theme-provider"
+import { ThemeProvider } from "./components/ThemeProvider"
 
 const App = () => {
   const navigate = useNavigate()

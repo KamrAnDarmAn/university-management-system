@@ -56,6 +56,12 @@ export const getStudentDashboard = async (req: Request, res: Response) => {
       },
     });
 
+    const graduateThisYear = await prisma.student.count({
+      where: {
+        academicYear: 'Final Year"',
+      },
+    });
+
     const present = student.attendances.filter(
       (a) => a.status === "PRESENT",
     ).length;
@@ -156,6 +162,7 @@ export const getStudentDashboard = async (req: Request, res: Response) => {
           date: a.date,
         })),
         enrollments,
+        graduateThisYear,
       },
     });
   } catch (error) {

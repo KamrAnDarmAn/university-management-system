@@ -32,6 +32,7 @@ import type { CourseDetail } from "../../types/course";
 import { ConfirmDialog } from "../shared/confirm-dialog";
 import { useStudents } from "../forms/use-form-options";
 import { CreateAssignmentInline } from "../forms/create-assignment-form";
+import { AssignmentDetailDialog } from "../assignments/assignment-detail-dialog";
 
 export type CourseDetailMode = "faculty" | "student" | "admin";
 
@@ -65,6 +66,7 @@ export function CourseDetailSheet({
     | null
   >(null);
   const [deleting, setDeleting] = useState(false);
+  const [selectAssignment, setSelectAssignment] = useState<null | any>();
 
   const canManage = mode === "faculty" || mode === "admin";
   const { students: allStudents } = useStudents();
@@ -220,8 +222,8 @@ export function CourseDetailSheet({
 
                 <TabsContent value="students" className="space-y-4 mt-4">
                   {canManage && (
-                    <div className="flex flex-col sm:flex-row gap-2 p-3 border rounded-lg bg-muted/20">
-                      <div className="flex-1 space-y-1">
+                    <div className="flex flex-col gap-2 p-3 border rounded-lg bg-muted/20">
+                      <div className="flex-1 space-y-1 ">
                         <Label>Add student</Label>
                         <Select
                           value={addStudentId || null}
@@ -240,7 +242,7 @@ export function CourseDetailSheet({
                         </Select>
                       </div>
                       <Button
-                        className="sm:self-end"
+                        className="sm:self-end w-full"
                         disabled={!addStudentId || enrolling}
                         onClick={handleEnroll}
                       >
@@ -256,7 +258,7 @@ export function CourseDetailSheet({
                     </div>
                   )}
 
-                  <div className="space-y-2 max-h-[320px] overflow-y-auto">
+                  <div className="space-y-2 max-h-80 overflow-y-auto">
                     {course.enrollments.length === 0 ? (
                       <p className="text-sm text-muted-foreground text-center py-6">
                         No students enrolled
@@ -307,7 +309,7 @@ export function CourseDetailSheet({
                     />
                   )}
 
-                  <div className="space-y-2 max-h-[360px] overflow-y-auto">
+                  <div className="space-y-2 max-h-90 overflow-y-auto">
                     {course.assignments.length === 0 ? (
                       <p className="text-sm text-muted-foreground text-center py-6">
                         No assignments yet
@@ -316,9 +318,10 @@ export function CourseDetailSheet({
                       course.assignments.map((a) => (
                         <div
                           key={a.id}
-                          className="p-3 border rounded-lg space-y-1"
+                          className="p-3 border rounded-lg space-y-1 cursor-pointer"
+                          onClick={() => setSelectAssignment(a)}
                         >
-                          <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start justify-between gap-2" >
                             <p className="font-medium">{a.title}</p>
                             {canManage && (
                               <Button
@@ -417,6 +420,12 @@ export function CourseDetailSheet({
             await handleConfirmDelete();
           }
         }}
+      />
+
+      <AssignmentDetailDialog
+        assignment={selectAssignment}
+        open={!!selectAssignment}
+        onOpenChange={setSelectAssignment}
       />
     </>
   );

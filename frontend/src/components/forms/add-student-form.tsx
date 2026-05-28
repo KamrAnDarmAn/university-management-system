@@ -73,12 +73,12 @@ function AddStudentFormBody({ onSuccess }: { onSuccess?: () => void }) {
       const recentAchievements =
         values.achievementTitle && values.achievementDate
           ? [
-              {
-                title: values.achievementTitle,
-                date: values.achievementDate,
-                description: values.achievementDescription ?? "",
-              },
-            ]
+            {
+              title: values.achievementTitle,
+              date: values.achievementDate,
+              description: values.achievementDescription ?? "",
+            },
+          ]
           : undefined;
 
       const profileData: Record<string, unknown> = {
