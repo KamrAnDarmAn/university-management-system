@@ -81,6 +81,7 @@ export interface FacultyDashboardData {
     students: number;
     assignments: number;
     avgRating: number;
+    notices: any;
   };
   courses: {
     id: string;
@@ -107,8 +108,19 @@ export interface FacultyDashboardData {
     publications: number;
     ongoingProjects: number;
     collaborations: number;
-    projects: { id: string; title: string; status: string; startDate: string; collaborations: number }[];
-    publicationList: { id: string; title: string; year: number; journal: string | null }[];
+    projects: {
+      id: string;
+      title: string;
+      status: string;
+      startDate: string;
+      collaborations: number;
+    }[];
+    publicationList: {
+      id: string;
+      title: string;
+      year: number;
+      journal: string | null;
+    }[];
   };
 }
 

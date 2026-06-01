@@ -5,12 +5,10 @@ import { Badge } from './ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import {
-    LogOut, Moon, Sun, Users, BookOpen, Calendar,
-    Bell, FileText, BarChart, Clock
+    Users, BookOpen, Calendar,
+    FileText, BarChart, Clock
 } from 'lucide-react';
-import universityLogo from '../assets/8994e0da-2179-44e6-b14e-8fbaac0ed7a5.png';
 import { useSession } from '../store/useSession';
-import { useNavigate } from 'react-router-dom';
 import { useFacultyDashboard } from '../hooks/use-faculty-dashboard';
 import { DashboardError, DashboardLoading } from './DashboardLoading';
 import {
@@ -22,15 +20,14 @@ import {
 } from './forms';
 import { CourseDetailSheet } from './courses/course-detail-sheet';
 import Navbar from './Navbar';
+import { NoticeDetailDialog } from './notices/notice-detail-dialog';
 
 export function FacultyDashboard() {
     const session = useSession();
-    const navigate = useNavigate();
     const facultyProfileId = (session.user as { id?: string } | null)?.id;
     const { loading, error, data, refresh } = useFacultyDashboard(facultyProfileId);
-    const [activeNotifications] = useState(2);
     const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
-
+    const [selectNotice, setSelectNotice] = useState(null)
     if (loading) {
         return (
             <div className="min-h-screen bg-background">
@@ -48,6 +45,8 @@ export function FacultyDashboard() {
     }
 
     const { profile, stats, courses, coursePerformance, recentActivities, upcomingTasks, research } = data;
+    console.log('NOTICES: ', stats.notices)
+
     return (
         <div className="min-h-screen bg-background">
             <Navbar title='Faculty Portal' description={`Welcome back, ${profile.fullName}`} />
@@ -204,6 +203,33 @@ export function FacultyDashboard() {
                                     </Card>
                                 </div>
 
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Your Notices</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        {stats.notices.length === 0 ? (
+                                            <p className="text-sm text-muted-foreground text-center py-4">No course performance data yet</p>
+                                        ) : (
+                                            stats.notices.map((notice) => (
+                                                <button
+                                                    key={notice.id}
+                                                    type="button"
+                                                className={`w-full text-left p-4 border rounded-lg hover:bg-accent ${notice.priority === 'HIGH' ? 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950' : ''}`}
+                                                    onClick={() => setSelectNotice({ ...notice, urgent: notice.priority === 'HIGH', userRole: session.user && session.user.user.role })}
+                                                >
+                                                    <h4 className="font-medium flex items-center gap-2 flex-wrap">
+                                                        {notice.title}
+                                                        {notice.priority === 'HIGH' && <Badge variant="destructive" className="text-xs">Urgent</Badge>}
+                                                        <Badge variant="outline" className="text-xs">{notice.type}</Badge>
+                                                    </h4>
+                                                    <p className="text-sm text-muted-foreground mt-1">{notice.date}</p>
+                                                    <p className="text-sm mt-2 line-clamp-2">{notice.content}</p>
+                                                </button>
+                                            ))
+                                        )}
+                                    </CardContent>
+                                </Card>
                                 <Card>
                                     <CardHeader>
                                         <CardTitle>Course Performance Overview</CardTitle>
@@ -404,6 +430,12 @@ export function FacultyDashboard() {
                 mode="faculty"
                 facultyId={facultyProfileId}
                 onChanged={refresh}
+            />
+            <NoticeDetailDialog
+                notice={selectNotice}
+                open={!!selectNotice}
+                referesh={refresh}
+                onOpenChange={(open) => !open && setSelectNotice(null)}
             />
         </div>
     );

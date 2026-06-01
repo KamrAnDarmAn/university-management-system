@@ -259,15 +259,42 @@ router.post("/attendances", async (req, res) => {
 
 router.post("/notices", async (req, res) => {
   try {
-    const { targetRole, ...rest } = req.body;
+    const { title, content, type, postedById, targetRole, priority } = req.body;
     const notice = await prisma.notice.create({
       data: {
-        ...rest,
+        title,
+        content,
+        type,
+        priority,
         targetRole: targetRole === "ALL" ? null : (targetRole as Role),
+        postedById,
       },
     });
     res.status(201).json({ success: true, data: notice });
   } catch (error: unknown) {
+    res.status(400).json({
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to post notice",
+    });
+  }
+});
+
+router.delete("/notices/:id", async (req, res) => {
+  try {
+    const noticeId = req.params.id;
+    const notice = await prisma.notice.findFirst({ where: { id: noticeId } });
+    if (!notice)
+      return res.status(404).json({
+        success: false,
+        error: "Notice not found.",
+      });
+
+    await prisma.notice.delete({ where: { id: noticeId } });
+    res.status(200).json({
+      success: true,
+      error: null,
+    });
+  } catch (error) {
     res.status(400).json({
       success: false,
       error: error instanceof Error ? error.message : "Failed to post notice",

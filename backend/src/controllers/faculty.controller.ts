@@ -106,6 +106,11 @@ export const getFacultyDashboard = async (req: Request, res: Response) => {
       0,
     );
 
+    const notices = await prisma.notice.findMany({
+      where: {
+        postedById: facultyId,
+      },
+    });
     res.json({
       success: true,
       data: {
@@ -124,6 +129,7 @@ export const getFacultyDashboard = async (req: Request, res: Response) => {
           students: studentIds.size,
           assignments: faculty.assignments.length,
           avgRating: faculty.avgRating,
+          notices,
         },
         courses,
         coursePerformance,
