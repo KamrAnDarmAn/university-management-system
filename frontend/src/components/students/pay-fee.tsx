@@ -10,6 +10,8 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { Button } from "../ui/button";
+import { apiRequest } from "../../lib/api";
+import { toast } from "sonner";
 
 interface Student {
     id: string;
@@ -31,6 +33,7 @@ const payFeeSchama = z.object({
     feeSemester: z.string()
 })
 
+type PayFee = z.infer<typeof payFeeSchama>
 
 export function PayFeeDialog({
     student,
@@ -41,7 +44,7 @@ export function PayFeeDialog({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const form = useForm<z.infer<typeof payFeeSchama>>({
+    const form = useForm<PayFee>({
         resolver: zodResolver(payFeeSchama),
         defaultValues: {
             type: 'SEMESTER_FEE',
@@ -51,8 +54,26 @@ export function PayFeeDialog({
     });
     if (!student) return null;
 
-    const handleSubmit = (values: z.infer<typeof payFeeSchama>) => {
-        console.log('VALUES: ', values)
+    const handleSubmit = async (values: z.infer<typeof payFeeSchama>) => {
+        const payload = {
+            amount: values.amount,
+            type: values.type,
+            semester: values.feeSemester,
+            studentId: student.id,
+            status: 'PAID'
+        }
+
+        const res = await apiRequest<PayFee>('/fee-payments', {
+            method: 'POST', body: JSON.stringify(payload)
+        })
+        if (!res.success) {
+            toast.error("Something went wrong please try again.")
+            return
+        }
+        toast.success("Payment successfull")
+        onOpenChange(false)
+
+
     }
 
     return (

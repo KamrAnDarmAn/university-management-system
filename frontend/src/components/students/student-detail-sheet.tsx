@@ -186,6 +186,7 @@ export function StudentDetailSheet({
           onChanged?.();
         }}
       />
+
       <PayFeeDialog
         student={selectPayFree}
         open={!!selectPayFree}
