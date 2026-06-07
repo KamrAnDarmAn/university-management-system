@@ -239,6 +239,7 @@ model Notice {
   postedById String // Faculty or Admin ID
   postedAt   DateTime @default(now())
   targetRole Role? // null = all, or specific role
+  priority   Priority @default(MEDIUM)
 
   faculty Faculty? @relation(fields: [postedById], references: [id]) // if posted by faculty
 

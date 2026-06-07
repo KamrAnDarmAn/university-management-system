@@ -27,7 +27,9 @@ interface Session {
   user: User | null;
   isLoading: boolean;
   error: any;
-  login: (credentials: Credentials) => void;
+  login: (
+    credentials: Credentials,
+  ) => Promise<{ success: boolean; message: string }>;
   logout: () => void;
   token: string | null;
 }
@@ -50,18 +52,23 @@ export const useSession = create<Session>()(
             },
             body: JSON.stringify(credentials),
           });
+
           const result = await response.json();
-          if (!result.success) toast.error(result.error);
+          if (!result.success) {
+            toast.error(result.error);
+            return { success: false, message: result.error };
+          }
           const { user, token } = result;
 
-          console.log("USER|TOKEN", user, token);
-
           set({ user, token, isLoading: false });
+          return { success: true, message: "Logged in successfully." };
         } catch (err: any) {
           set({
             error: err.response?.data?.message || "Login failed",
             isLoading: false,
           });
+
+          return { success: false, message: "Login failed." };
         }
       },
 

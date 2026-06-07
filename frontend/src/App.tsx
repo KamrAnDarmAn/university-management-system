@@ -99,18 +99,18 @@ import { AdminDashboard } from "./components/AdminDashboard";
 import { FacultyDashboard } from "./components/FacultyDashboard";
 import { StudentDashboard } from "./components/StudentDashboard";
 import { useEffect } from "react";
+import { ThemeProvider } from "./components/ThemeProvider"
 
 const App = () => {
   const navigate = useNavigate()
   const session = useSession(state => state)
   useEffect(() => {
-    console.log(session.user)
     if (session.user) {
       switch (session.user.user.role) {
         case 'STUDENT':
           navigate('/student/dashboard')
           break;
-        case 'Faculty':
+        case 'FACULTY':
           navigate('/faculty/dashboard')
           break;
         case 'ADMIN':
@@ -120,15 +120,18 @@ const App = () => {
     }
   }, [])
   return (
-    <Routes>
-      <Route index element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
+    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
 
-      <Route path="/admin/dashboard" element={<AdminDashboard />} />
-      <Route path="/faculty/dashboard" element={<FacultyDashboard />} />
-      <Route path="/student/dashboard" element={<StudentDashboard />} />
+      <Routes>
+        <Route index element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
 
-    </Routes>
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/faculty/dashboard" element={<FacultyDashboard />} />
+        <Route path="/student/dashboard" element={<StudentDashboard />} />
+
+      </Routes>
+    </ThemeProvider>
   )
 }
 

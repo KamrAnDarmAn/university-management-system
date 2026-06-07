@@ -31,7 +31,7 @@ export const authService = {
           student: { create: { studentId: roleId, ...profileData } },
         }),
         ...(role === "FACULTY" && {
-          faculty: { create: { facultyId: roleId, ...profileData } },
+          faculty: { create: { employeeId: roleId, ...profileData } },
         }),
         ...(role === "ADMIN" && {
           admin: { create: { adminId: roleId, ...profileData } },
